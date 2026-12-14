@@ -6,6 +6,7 @@ import {
   ChartColumn,
   House,
   Landmark,
+  Search,
   ShoppingBag,
 } from "lucide-react";
 import Link from "next/link";
@@ -19,6 +20,7 @@ const itens = [
   { href: "/vendas", rotulo: "Vendas", Icone: ShoppingBag },
   { href: "/relatorios", rotulo: "Relatórios", Icone: ChartColumn },
   { href: "/beneficiarios", rotulo: "Beneficiários", Icone: Building2 },
+  { href: "/busca", rotulo: "Buscar", Icone: Search },
 ];
 
 export function Navegacao() {

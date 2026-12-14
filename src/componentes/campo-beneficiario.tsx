@@ -20,6 +20,10 @@ type Props = {
   defaultValue?: string;
   placeholder?: string;
   autoFocus?: boolean;
+  /** Falso nos filtros de busca, onde o campo pode ficar vazio. */
+  obrigatorio?: boolean;
+  /** Avisa que um nome novo será cadastrado (não faz sentido na busca). */
+  avisarNovo?: boolean;
 };
 
 /**
@@ -34,6 +38,8 @@ export function CampoBeneficiario({
   defaultValue = "",
   placeholder,
   autoFocus,
+  obrigatorio = true,
+  avisarNovo = true,
 }: Props) {
   const idDaLista = useId();
   const [texto, setTexto] = useState(defaultValue);
@@ -51,7 +57,7 @@ export function CampoBeneficiario({
     })
     .slice(0, MAXIMO_DE_SUGESTOES);
   const existe = opcoes.some((nome) => normalizar(nome) === procurado);
-  const novo = procurado !== "" && !existe;
+  const novo = avisarNovo && procurado !== "" && !existe;
   const mostrar = aberto && (sugestoes.length > 0 || novo);
 
   function escolher(nome: string) {
@@ -106,7 +112,7 @@ export function CampoBeneficiario({
         maxLength={120}
         autoComplete="off"
         autoFocus={autoFocus}
-        required
+        required={obrigatorio}
       />
 
       {mostrar && (

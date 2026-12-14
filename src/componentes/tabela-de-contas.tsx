@@ -15,7 +15,7 @@ export type Conta = {
   descricao: string;
   valor: number;
   vencimento: string;
-  status: "aberta" | "paga";
+  status: "aberta" | "paga" | "cancelada";
   parcela_numero: number | null;
   compra: { num_parcelas: number } | null;
   pago_em: string | null;
@@ -126,6 +126,7 @@ export function TabelaDeContas({
                   <Situacao conta={conta} dataDeHoje={dataDeHoje} />
                 </td>
                 <td className="c-acoes">
+                  {conta.status !== "cancelada" && (
                   <AcoesConta
                     hoje={dataDeHoje}
                     pagarTiraDaLista={somenteAbertas}
@@ -137,6 +138,7 @@ export function TabelaDeContas({
                       paga: conta.status === "paga",
                     }}
                   />
+                  )}
                 </td>
               </tr>
             );
@@ -148,6 +150,9 @@ export function TabelaDeContas({
 }
 
 function Situacao({ conta, dataDeHoje }: { conta: Conta; dataDeHoje: string }) {
+  if (conta.status === "cancelada") {
+    return <span className="etiqueta etiqueta-neutra">Cancelado</span>;
+  }
   if (conta.status === "paga") {
     return (
       <span className="etiqueta etiqueta-verde">

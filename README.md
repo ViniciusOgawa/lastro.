@@ -14,6 +14,7 @@ vendas do dia e relatórios, num lugar só.
 | **Caixa** | Fluxo de caixa de 30, 60 ou 90 dias a partir do saldo informado: vendas pelo prazo de cada forma de pagamento, boletos no vencimento e dias no vermelho |
 | **Vendas** | Uma linha por dia com dinheiro, Pix, débito e crédito; cada dia é salvo sozinho |
 | **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário; exporta para Excel (CSV) e PDF |
+| **Buscar** | Encontra boletos de qualquer mês por parte do nome do beneficiário, valor, situação (inclusive cancelados), intervalo de vencimento ou linha digitável |
 | **Beneficiários** | Cadastro de quem emite os boletos |
 
 Cada boleto pode ser pago (com data e valor reais, que podem incluir juros),

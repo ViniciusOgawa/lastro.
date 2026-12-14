@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import {
   cancelarConta,
@@ -44,8 +44,16 @@ export function AcoesConta({ conta, hoje, pagarTiraDaLista = false }: Props) {
     </p>
   );
 
-  // Quem edita pela lista de últimos lançados volta para ela ao salvar.
-  const volta = usePathname() === "/contas" ? "?volta=ultimos" : "";
+  // Quem edita pela lista de últimos lançados ou pela busca volta para ela
+  // ao salvar, com os mesmos filtros.
+  const caminho = usePathname();
+  const busca = useSearchParams().toString();
+  const volta =
+    caminho === "/contas"
+      ? "?volta=ultimos"
+      : caminho === "/busca"
+        ? `?volta=${encodeURIComponent(busca ? `/busca?${busca}` : "/busca")}`
+        : "";
   const editar = (
     <Link href={`/contas/${conta.id}${volta}`} className="botao botao-pequeno">
       Editar

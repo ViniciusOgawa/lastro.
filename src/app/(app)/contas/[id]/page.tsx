@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { formatarLinha } from "@/lib/boleto";
 import { formatarValorDeCampo, hoje } from "@/lib/formato";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { enderecoDeRetorno } from "@/lib/retorno";
 import { exigirUsuario } from "@/lib/usuario";
 import { FormularioEdicao } from "./formulario";
 
@@ -29,7 +30,9 @@ export default async function PaginaEditarBoleto({
 }: PageProps<"/contas/[id]">) {
   await exigirUsuario();
   const { id } = await params;
-  const veioDosUltimos = (await searchParams).volta === "ultimos";
+  const pedido = (await searchParams).volta;
+  const volta = typeof pedido === "string" ? pedido : "";
+  const retorno = enderecoDeRetorno(volta);
 
   const supabase = await criarClienteServidor();
   const [{ data }, { data: beneficiarios }] = await Promise.all([
@@ -64,12 +67,8 @@ export default async function PaginaEditarBoleto({
         paga={paga}
         parcela={parcela}
         hoje={hoje()}
-        voltarPara={
-          veioDosUltimos
-            ? "/contas"
-            : `/mes?mes=${boleto.vencimento.slice(0, 7)}`
-        }
-        volta={veioDosUltimos ? "ultimos" : ""}
+        voltarPara={retorno ?? `/mes?mes=${boleto.vencimento.slice(0, 7)}`}
+        volta={retorno ? volta : ""}
         beneficiarios={(beneficiarios ?? []).map((b) => b.nome)}
         inicial={{
           beneficiario: boleto.favorecido?.nome ?? boleto.descricao,

@@ -8,6 +8,7 @@ import { resolverBeneficiario } from "@/lib/beneficiarios";
 import { lerBoleto } from "@/lib/boleto";
 import { dataValida, hoje, lerValor } from "@/lib/formato";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { enderecoDeRetorno } from "@/lib/retorno";
 import { exigirUsuario } from "@/lib/usuario";
 
 export type CamposConta = {
@@ -310,8 +311,7 @@ export async function editarConta(
 
   revalidatePath("/", "layout");
   redirect(
-    formData.get("volta") === "ultimos"
-      ? "/contas"
-      : `/mes?mes=${campos.vencimento.slice(0, 7)}`,
+    enderecoDeRetorno(texto(formData, "volta")) ??
+      `/mes?mes=${campos.vencimento.slice(0, 7)}`,
   );
 }
