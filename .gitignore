@@ -42,3 +42,6 @@ next-env.d.ts
 
 # exemplo de variaveis (sem segredos) pode ser versionado
 !.env.example
+
+# Configuração local do Claude Code
+.claude/
