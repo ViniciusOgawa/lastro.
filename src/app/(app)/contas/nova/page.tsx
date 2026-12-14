@@ -71,6 +71,7 @@ export default async function PaginaNovaConta({
         key={salva ?? "novo"}
         mesInicial={mes}
         diaInicial={diaInicial}
+        hoje={hoje()}
         beneficiarios={(beneficiarios ?? []).map((b) => b.nome)}
       />
 

@@ -9,7 +9,7 @@ vendas do dia e relatórios, num lugar só.
 |---|---|
 | **Início** | Boletos atrasados, que vencem hoje e nos próximos 7 dias; vendas de hoje e do mês, comparadas com o mesmo período do mês anterior |
 | **Mês** | Calendário com o total de cada dia, totais do mês (pago e a pagar) e a lista de boletos com paginação |
-| **Lançar boleto** | Beneficiário com busca, valor com máscara e só o dia do vencimento, com o mês travado; Enter salva e prepara o próximo |
+| **Lançar boleto** | Código de barras ou linha digitável que preenche valor e vencimento (com leitor USB), beneficiário com busca, foto ou PDF do boleto, mês travado; Enter salva e prepara o próximo |
 | **Últimos lançados** | Os boletos na ordem em que foram cadastrados, agrupados por dia, para conferir com o papel |
 | **Vendas** | Uma linha por dia com dinheiro, Pix, débito e crédito; cada dia é salvo sozinho |
 | **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário |
@@ -78,6 +78,7 @@ npm run build
    | `0001_esquema_inicial.sql` | Cria as tabelas, as regras de acesso e as categorias iniciais |
    | `0002_beneficiario_da_descricao.sql` | Liga boletos antigos aos beneficiários pelo nome digitado na descrição; num banco novo, não faz nada |
    | `0003_vendas.sql` | Cria a tabela das vendas de cada dia |
+   | `0004_codigo_e_anexo.sql` | Acrescenta o código de barras e o anexo dos boletos, e cria o espaço de arquivos privado `boletos` |
 
 3. Em **Authentication > Sign In / Providers**, desligue **Allow new users to
    sign up**. O sistema não tem tela de cadastro.

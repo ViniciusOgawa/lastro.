@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { CampoBeneficiario } from "@/componentes/campo-beneficiario";
 import { useActionState } from "react";
-import { mascararValor } from "@/lib/formato";
+import { CampoAnexo } from "@/componentes/campo-anexo";
+import { CampoBeneficiario } from "@/componentes/campo-beneficiario";
+import { CampoCodigo } from "@/componentes/campo-codigo";
+import type { LeituraDoBoleto } from "@/lib/boleto";
+import { formatarValorDeCampo, mascararValor } from "@/lib/formato";
 import { editarConta, type CamposEdicao, type EstadoEdicao } from "../actions";
 
 type Props = {
@@ -19,6 +22,18 @@ type Props = {
 };
 
 const estadoInicial: EstadoEdicao = {};
+
+/** Código lido na edição: os campos de valor e vencimento são preenchidos. */
+function aoLerCodigo(leitura: LeituraDoBoleto) {
+  const valor = document.getElementById("valor") as HTMLInputElement | null;
+  const vencimento = document.getElementById(
+    "vencimento",
+  ) as HTMLInputElement | null;
+  if (valor && leitura.valor !== null) {
+    valor.value = formatarValorDeCampo(leitura.valor);
+  }
+  if (vencimento && leitura.vencimento) vencimento.value = leitura.vencimento;
+}
 
 /** Aplica a máscara de valor enquanto a pessoa digita. */
 const mascarar = (evento: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,6 +79,12 @@ export function FormularioEdicao({
       )}
 
       <div className="form-grade">
+        <CampoCodigo
+          hoje={hoje}
+          defaultValue={campos.codigo_barras}
+          aoLer={aoLerCodigo}
+        />
+
         <div className="campo inteira">
           <label htmlFor="beneficiario">Beneficiário</label>
           <CampoBeneficiario
@@ -130,6 +151,11 @@ export function FormularioEdicao({
             </div>
           </>
         )}
+
+        <CampoAnexo
+          inicial={campos.anexo || null}
+          enderecoDoAtual={`/contas/${id}/anexo`}
+        />
       </div>
 
       <div className="form-acoes">

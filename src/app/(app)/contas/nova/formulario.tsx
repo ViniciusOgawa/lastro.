@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
+import { CampoAnexo } from "@/componentes/campo-anexo";
 import { CampoBeneficiario } from "@/componentes/campo-beneficiario";
-import { mascararValor } from "@/lib/formato";
+import { CampoCodigo } from "@/componentes/campo-codigo";
+import type { LeituraDoBoleto } from "@/lib/boleto";
+import { formatarValorDeCampo, mascararValor } from "@/lib/formato";
 import { chaveMes, dataDoDia, diasNoMes, lerMes, nomeMes } from "@/lib/meses";
 import { criarConta, type EstadoConta } from "../actions";
 
@@ -13,6 +16,7 @@ type Props = {
   /** "AAAA-MM": o mês travado dos boletos. */
   mesInicial: string;
   diaInicial: string;
+  hoje: string;
 };
 
 const estadoInicial: EstadoConta = {};
@@ -34,6 +38,7 @@ export function FormularioConta({
   beneficiarios,
   mesInicial,
   diaInicial,
+  hoje,
 }: Props) {
   const [estado, acao, enviando] = useActionState(criarConta, estadoInicial);
   const campos = estado.campos;
@@ -51,6 +56,26 @@ export function FormularioConta({
   const [chave, setChave] = useState(mesInicial);
   const [trocandoMes, setTrocandoMes] = useState(false);
   const [dia, setDia] = useState(diaInicial);
+  const [avisoDoMes, setAvisoDoMes] = useState("");
+
+  // Código lido: preenche o valor e o vencimento. Se o boleto vence em outro
+  // mês, o mês travado acompanha, com um aviso para a pessoa notar.
+  function aoLerCodigo(leitura: LeituraDoBoleto) {
+    if (leitura.valor !== null) setValor(formatarValorDeCampo(leitura.valor));
+    if (leitura.vencimento) {
+      const novo = leitura.vencimento.slice(0, 7);
+      if (novo !== chave) {
+        setChave(novo);
+        setTrocandoMes(false);
+        setAvisoDoMes(
+          `O mês dos boletos mudou para ${nomeMes(lerMes(novo, leitura.vencimento))}, o do vencimento deste boleto.`,
+        );
+      } else {
+        setAvisoDoMes("");
+      }
+      setDia(String(Number(leitura.vencimento.slice(8, 10))));
+    }
+  }
 
   const mes = lerMes(chave, `${mesInicial}-01`);
   const ultimoDia = diasNoMes(mes);
@@ -135,7 +160,15 @@ export function FormularioConta({
         )}
       </div>
 
+      {avisoDoMes && (
+        <p className="aviso aviso-atencao espaco-abaixo" role="status">
+          {avisoDoMes}
+        </p>
+      )}
+
       <div className="form-grade">
+        <CampoCodigo hoje={hoje} aoLer={aoLerCodigo} autoFocus />
+
         <div className="campo inteira">
           <label htmlFor="beneficiario">Beneficiário</label>
           <CampoBeneficiario
@@ -144,7 +177,6 @@ export function FormularioConta({
             opcoes={beneficiarios}
             placeholder="Quem emitiu o boleto"
             defaultValue={campos?.beneficiario}
-            autoFocus
           />
           <span className="dica">
             Comece a digitar para escolher um já cadastrado. Se o nome for
@@ -192,6 +224,8 @@ export function FormularioConta({
                 : `Só o dia: o mês e o ano vêm de cima.`}
           </span>
         </div>
+
+        <CampoAnexo />
       </div>
 
       <input ref={depois} type="hidden" name="depois" defaultValue="outra" />

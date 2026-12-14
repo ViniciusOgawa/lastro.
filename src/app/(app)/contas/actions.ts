@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { EstadoAcao } from "@/componentes/form-com-estado";
+import { CAMINHO_DE_ANEXO, ESPACO_DE_ANEXOS } from "@/lib/anexos";
 import { resolverBeneficiario } from "@/lib/beneficiarios";
+import { lerBoleto } from "@/lib/boleto";
 import { dataValida, hoje, lerValor } from "@/lib/formato";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { exigirUsuario } from "@/lib/usuario";
@@ -22,6 +24,27 @@ export type EstadoConta = {
 
 function texto(formData: FormData, nome: string): string {
   return String(formData.get(nome) ?? "").trim();
+}
+
+/**
+ * Lê o código de barras e o anexo do formulário. O código é conferido de novo
+ * aqui, porque o que chega do navegador pode ter sido alterado.
+ */
+function lerExtras(
+  formData: FormData,
+): { codigo: string | null; anexo: string | null } | { erro: string } {
+  const digitado = texto(formData, "codigo_barras");
+  let codigo: string | null = null;
+  if (digitado) {
+    const leitura = lerBoleto(digitado, hoje());
+    if ("erro" in leitura) return { erro: leitura.erro };
+    codigo = leitura.linha;
+  }
+  const anexo = texto(formData, "anexo") || null;
+  if (anexo && !CAMINHO_DE_ANEXO.test(anexo)) {
+    return { erro: "O anexo não é válido. Envie o arquivo de novo." };
+  }
+  return { codigo, anexo };
 }
 
 export async function criarConta(
@@ -48,7 +71,31 @@ export async function criarConta(
     return { erro: "Escolha a data de vencimento.", campos };
   }
 
+  const extras = lerExtras(formData);
+  if ("erro" in extras) return { erro: extras.erro, campos };
+
   const supabase = await criarClienteServidor();
+
+  // O mesmo código de barras não entra duas vezes.
+  if (extras.codigo) {
+    const { data: repetido } = await supabase
+      .from("contas")
+      .select("vencimento, favorecido:favorecidos(nome)")
+      .eq("codigo_barras", extras.codigo)
+      .neq("status", "cancelada")
+      .limit(1)
+      .maybeSingle();
+    if (repetido) {
+      const quem =
+        (repetido.favorecido as unknown as { nome: string } | null)?.nome ??
+        "outro beneficiário";
+      return {
+        erro: `Este boleto já foi lançado: ${quem}, vencimento em ${repetido.vencimento.split("-").reverse().join("/")}.`,
+        campos,
+      };
+    }
+  }
+
   const beneficiario = await resolverBeneficiario(supabase, campos.beneficiario);
   if ("erro" in beneficiario) return { erro: beneficiario.erro, campos };
 
@@ -59,6 +106,8 @@ export async function criarConta(
     favorecido_id: beneficiario.id,
     valor,
     vencimento: campos.vencimento,
+    codigo_barras: extras.codigo,
+    anexo: extras.anexo,
   });
   if (error) {
     return { erro: "Não foi possível salvar o boleto. Tente de novo.", campos };
@@ -159,6 +208,8 @@ export type CamposEdicao = {
   vencimento: string;
   pago_em: string;
   valor_pago: string;
+  codigo_barras: string;
+  anexo: string;
 };
 
 export type EstadoEdicao = {
@@ -183,6 +234,8 @@ export async function editarConta(
     vencimento: texto(formData, "vencimento"),
     pago_em: texto(formData, "pago_em"),
     valor_pago: texto(formData, "valor_pago"),
+    codigo_barras: texto(formData, "codigo_barras"),
+    anexo: texto(formData, "anexo"),
   };
 
   if (!id) return { erro: "Não foi possível salvar. Tente de novo.", campos };
@@ -212,9 +265,18 @@ export async function editarConta(
     pagamento = { pago_em: campos.pago_em, valor_pago: valorPago };
   }
 
+  const extras = lerExtras(formData);
+  if ("erro" in extras) return { erro: extras.erro, campos };
+
   const supabase = await criarClienteServidor();
   const beneficiario = await resolverBeneficiario(supabase, campos.beneficiario);
   if ("erro" in beneficiario) return { erro: beneficiario.erro, campos };
+
+  const { data: antes } = await supabase
+    .from("contas")
+    .select("anexo")
+    .eq("id", id)
+    .maybeSingle();
 
   const { data, error } = await supabase
     .from("contas")
@@ -223,6 +285,8 @@ export async function editarConta(
       favorecido_id: beneficiario.id,
       valor,
       vencimento: campos.vencimento,
+      codigo_barras: extras.codigo,
+      anexo: extras.anexo,
       ...pagamento,
     })
     .eq("id", id)
@@ -237,6 +301,11 @@ export async function editarConta(
       erro: "Este boleto mudou de situação. Volte e abra a edição de novo.",
       campos,
     };
+  }
+
+  // O arquivo trocado ou removido sai do espaço de arquivos.
+  if (antes?.anexo && antes.anexo !== extras.anexo) {
+    await supabase.storage.from(ESPACO_DE_ANEXOS).remove([antes.anexo]);
   }
 
   revalidatePath("/", "layout");

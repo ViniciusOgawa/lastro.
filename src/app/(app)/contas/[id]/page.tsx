@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { formatarLinha } from "@/lib/boleto";
 import { formatarValorDeCampo, hoje } from "@/lib/formato";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { exigirUsuario } from "@/lib/usuario";
@@ -15,6 +16,8 @@ type Boleto = {
   status: "aberta" | "paga" | "cancelada";
   pago_em: string | null;
   valor_pago: number | null;
+  codigo_barras: string | null;
+  anexo: string | null;
   parcela_numero: number | null;
   favorecido: { nome: string } | null;
   compra: { num_parcelas: number } | null;
@@ -33,7 +36,7 @@ export default async function PaginaEditarBoleto({
     supabase
       .from("contas")
       .select(
-        "id, descricao, valor, vencimento, status, pago_em, valor_pago, parcela_numero, favorecido:favorecidos(nome), compra:compras(num_parcelas)",
+        "id, descricao, valor, vencimento, status, pago_em, valor_pago, codigo_barras, anexo, parcela_numero, favorecido:favorecidos(nome), compra:compras(num_parcelas)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -73,6 +76,10 @@ export default async function PaginaEditarBoleto({
           valor: formatarValorDeCampo(Number(boleto.valor)),
           vencimento: boleto.vencimento,
           pago_em: boleto.pago_em ?? "",
+          codigo_barras: boleto.codigo_barras
+            ? formatarLinha(boleto.codigo_barras)
+            : "",
+          anexo: boleto.anexo ?? "",
           valor_pago:
             boleto.valor_pago === null
               ? ""

@@ -1,4 +1,6 @@
+import { Paperclip } from "lucide-react";
 import { AcoesConta } from "@/componentes/acoes-conta";
+import { CopiarCodigo } from "@/componentes/copiar-codigo";
 import {
   formatarData,
   formatarDiaMes,
@@ -20,11 +22,13 @@ export type Conta = {
   valor_pago: number | null;
   favorecido: { nome: string } | null;
   criado_em: string;
+  codigo_barras: string | null;
+  anexo: string | null;
 };
 
 /** Colunas a pedir ao banco para montar uma `Conta`. */
 export const COLUNAS_DA_CONTA =
-  "id, descricao, valor, vencimento, status, pago_em, valor_pago, parcela_numero, criado_em, favorecido:favorecidos(nome), compra:compras(num_parcelas)";
+  "id, descricao, valor, vencimento, status, pago_em, valor_pago, parcela_numero, criado_em, codigo_barras, anexo, favorecido:favorecidos(nome), compra:compras(num_parcelas)";
 
 export const somarContas = (contas: Conta[]) =>
   contas.reduce((total, conta) => total + Number(conta.valor), 0);
@@ -80,6 +84,25 @@ export function TabelaDeContas({
                 </td>
                 <td className="larga c-conta">
                   {nome}
+                  {(conta.codigo_barras || conta.anexo) && (
+                    <span className="conta-extras">
+                      {conta.codigo_barras && conta.status === "aberta" && (
+                        <CopiarCodigo linha={conta.codigo_barras} />
+                      )}
+                      {conta.anexo && (
+                        <a
+                          href={`/contas/${conta.id}/anexo`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="botao-icone"
+                          aria-label="Ver foto ou PDF do boleto"
+                          title="Ver foto ou PDF do boleto"
+                        >
+                          <Paperclip className="icone" aria-hidden />
+                        </a>
+                      )}
+                    </span>
+                  )}
                   {conta.parcela_numero && conta.compra && (
                     <span className="etiqueta etiqueta-neutra etiqueta-parcela">
                       parcela {conta.parcela_numero}/{conta.compra.num_parcelas}
