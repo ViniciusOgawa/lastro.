@@ -170,12 +170,18 @@ export default async function PaginaDoMes({ searchParams }: PageProps<"/mes">) {
             contas={atrasadasAntigas}
             dataDeHoje={dataDeHoje}
             comAno
+            somenteAbertas
           />
         </section>
       )}
 
       <div className="mes-grade">
-        <section className="caixa calendario" aria-label="Calendário do mês">
+        {/* A chave muda com o mês: o calendário é refeito e os dias entram de novo. */}
+        <section
+          key={chave}
+          className="caixa calendario"
+          aria-label="Calendário do mês"
+        >
           <div className="calendario-semana calendario-cabecalho">
             {DIAS_DA_SEMANA.map((nome) => (
               <span key={nome}>{nome}</span>
@@ -185,10 +191,15 @@ export default async function PaginaDoMes({ searchParams }: PageProps<"/mes">) {
             <div key={indice} className="calendario-semana">
               {semana.map((dia, posicao) =>
                 dia === null ? (
-                  <span key={posicao} className="dia dia-vazio" />
+                  <span
+                    key={posicao}
+                    className="dia dia-vazio"
+                    style={ordemNaCascata(indice, posicao)}
+                  />
                 ) : (
                   <DiaDoCalendario
                     key={posicao}
+                    estilo={ordemNaCascata(indice, posicao)}
                     dia={dia}
                     data={dataDoDia(mes, dia)}
                     dataDeHoje={dataDeHoje}
@@ -251,7 +262,13 @@ export default async function PaginaDoMes({ searchParams }: PageProps<"/mes">) {
   );
 }
 
+/** Atraso de cada dia na entrada em cascata, da primeira semana à última. */
+function ordemNaCascata(semana: number, posicao: number) {
+  return { "--ordem": semana * 7 + posicao } as React.CSSProperties;
+}
+
 function DiaDoCalendario({
+  estilo,
   dia,
   data,
   dataDeHoje,
@@ -259,6 +276,7 @@ function DiaDoCalendario({
   selecionado,
   href,
 }: {
+  estilo: React.CSSProperties;
   dia: number;
   data: string;
   dataDeHoje: string;
@@ -287,6 +305,7 @@ function DiaDoCalendario({
     <Link
       href={href}
       className={`dia ${situacao} ${data === dataDeHoje ? "dia-hoje" : ""}`}
+      style={estilo}
       aria-current={selecionado ? "date" : undefined}
       aria-label={`Dia ${dia}: ${descricao}`}
       scroll={false}

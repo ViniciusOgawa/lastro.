@@ -61,7 +61,7 @@ export default async function PaginaNovaConta({
       </div>
 
       {salva && (
-        <p className="aviso aviso-sucesso espaco-abaixo" role="status">
+        <p className="aviso aviso-sucesso aviso-temporario espaco-abaixo" role="status">
           Boleto salvo. Pode lançar o próximo.
         </p>
       )}

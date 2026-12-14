@@ -711,8 +711,7 @@ a.dia-pago:hover {
 }
 
 .dia[aria-current="date"] {
-  outline: 2px solid var(--foco);
-  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--foco);
 }
 
 /* ---------- Janelas de confirmação ---------- */
@@ -1903,5 +1902,230 @@ h1 {
 
   .cabecalho-empresa {
     display: none;
+  }
+}
+
+/* ---------- Animações ---------- */
+
+/*
+ * Movimentos curtos (até 300 ms), que acontecem uma vez só e mostram o que
+ * mudou. Quem pede menos animações no sistema operacional vê tudo parado.
+ */
+
+/* Troca de tela: o conteúdo aparece com um leve esmaecer e subida. */
+.pagina > * {
+  animation: surgir 240ms ease-out both;
+}
+
+.pagina > :nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.pagina > :nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.pagina > :nth-child(n + 4) {
+  animation-delay: 90ms;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Cores mudam suavemente ao passar o mouse. */
+.botao,
+.menu-item,
+.seletor-item,
+.combo-opcao,
+a.dia,
+.tabela tbody tr,
+.entrada {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Janelas de pagar e cancelar. */
+.janela[open] {
+  animation: abrir-janela 180ms ease-out;
+}
+
+.janela[open]::backdrop {
+  animation: escurecer 180ms ease-out;
+}
+
+@keyframes abrir-janela {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes escurecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Linha da tabela enquanto o servidor confirma a ação. */
+.tabela tr.linha-saindo {
+  animation: sair-da-lista 260ms ease-in forwards;
+  pointer-events: none;
+}
+
+.tabela tr.linha-processando {
+  opacity: 0.5;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+@keyframes sair-da-lista {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+/* A etiqueta nova (por exemplo, "Paga em 14/12") aparece com um pulo leve. */
+.etiqueta {
+  animation: aparecer 200ms ease-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Calendário: os dias entram em cascata, e o dia de hoje aparece por último. */
+.calendario .dia {
+  animation: entrar-dia 260ms ease-out both;
+  animation-delay: calc(var(--ordem, 0) * 9ms);
+}
+
+@keyframes entrar-dia {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.dia-hoje .dia-numero {
+  animation: destacar-hoje 320ms cubic-bezier(0.3, 1.4, 0.5, 1) 380ms both;
+}
+
+@keyframes destacar-hoje {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* Linhas novas de uma lista (outro dia, outra página) surgem suavemente. */
+.tabela tbody tr {
+  animation: surgir 220ms ease-out both;
+}
+
+/* Gráfico dos relatórios: as barras crescem da esquerda, uma após a outra. */
+.grafico-barra {
+  transform-origin: left center;
+  animation: crescer 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--atraso, 0ms);
+}
+
+@keyframes crescer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* "Boleto salvo": entra deslizando e some sozinho depois de alguns segundos. */
+.aviso-temporario {
+  overflow: hidden;
+  animation:
+    entrar-aviso 250ms ease-out,
+    sair-aviso 400ms ease-in 4s forwards;
+}
+
+@keyframes entrar-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes sair-aviso {
+  from {
+    max-height: 6rem;
+  }
+
+  to {
+    max-height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    opacity: 0;
+  }
+}
+
+/* Vendas: o visto do "Salvo" se desenha. */
+.etiqueta-com-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.visto-animado {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.visto-animado path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: desenhar 320ms ease-out 60ms forwards;
+}
+
+@keyframes desenhar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Quem pede menos animações no sistema vê tudo parado. Os indicadores de
+   carregamento continuam, porque mostram que algo está acontecendo. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  .visto-animado path {
+    stroke-dashoffset: 0;
+  }
+
+  /* Sem animação, o aviso de salvo fica parado na tela em vez de sumir. */
+  .aviso-temporario {
+    animation: none !important;
+  }
+
+  form[aria-busy="true"] button[type="submit"]::before,
+  .botao[aria-busy="true"]::before {
+    animation-duration: 1.2s !important;
+  }
+
+  .progresso-ativo::before {
+    animation-duration: 2s !important;
   }
 }

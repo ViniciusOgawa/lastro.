@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useActionState, useRef, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import {
   cancelarConta,
   desfazerPagamento,
@@ -25,13 +25,15 @@ type Props = {
     paga: boolean;
   };
   hoje: string;
+  /** A lista só mostra boletos em aberto: ao pagar, a linha sai dela. */
+  pagarTiraDaLista?: boolean;
 };
 
 /**
  * Botões de uma conta na lista. Toda ação abre uma janela de confirmação,
  * para que um clique errado não mude nada.
  */
-export function AcoesConta({ conta, hoje }: Props) {
+export function AcoesConta({ conta, hoje, pagarTiraDaLista = false }: Props) {
   const resumo = (
     <p className="janela-resumo">
       <strong>{conta.descricao}</strong>
@@ -60,6 +62,7 @@ export function AcoesConta({ conta, hoje }: Props) {
           titulo="Desfazer pagamento"
           acao={desfazerPagamento}
           confirmar="Voltar para em aberto"
+          efeito="processar"
         >
           <input type="hidden" name="id" value={conta.id} />
           {resumo}
@@ -77,6 +80,7 @@ export function AcoesConta({ conta, hoje }: Props) {
         titulo="Marcar como paga"
         acao={pagarConta}
         confirmar="Confirmar pagamento"
+        efeito={pagarTiraDaLista ? "sair" : "processar"}
         principal
       >
         <input type="hidden" name="id" value={conta.id} />
@@ -123,6 +127,7 @@ export function AcoesConta({ conta, hoje }: Props) {
         titulo="Cancelar boleto"
         acao={cancelarConta}
         confirmar="Cancelar este boleto"
+        efeito="sair"
         perigo
       >
         <input type="hidden" name="id" value={conta.id} />
@@ -143,6 +148,11 @@ type JanelaProps = {
   acao: (anterior: EstadoAcao, formData: FormData) => Promise<EstadoAcao>;
   principal?: boolean;
   perigo?: boolean;
+  /**
+   * O que a linha da tabela faz enquanto o servidor responde: "sair" esmaece
+   * e desliza (ela vai sumir da lista); "processar" só fica mais clara.
+   */
+  efeito: "sair" | "processar";
   children: ReactNode;
 };
 
@@ -154,10 +164,30 @@ function Janela({
   acao,
   principal,
   perigo,
+  efeito,
   children,
 }: JanelaProps) {
   const janela = useRef<HTMLDialogElement>(null);
   const [estado, enviar, enviando] = useActionState(acao, {});
+  const linha = useRef<HTMLTableRowElement | null>(null);
+  const classe = efeito === "sair" ? "linha-saindo" : "linha-processando";
+
+  // Se a ação falhar, a linha volta ao normal e a janela reabre com o erro.
+  useEffect(() => {
+    if (!estado.erro) return;
+    linha.current?.classList.remove(classe);
+    if (!janela.current?.open) janela.current?.showModal();
+  }, [estado, classe]);
+
+  // A linha pode continuar na tela com outro estado (paga, por exemplo):
+  // tira a classe quando esta janela deixa de existir.
+  useEffect(() => () => linha.current?.classList.remove(classe), [classe]);
+
+  function aoConfirmar(evento: React.FormEvent<HTMLFormElement>) {
+    linha.current = evento.currentTarget.closest("tr");
+    linha.current?.classList.add(classe);
+    janela.current?.close();
+  }
 
   // Quando a ação dá certo, a lista é recarregada e a linha muda de estado
   // ou some: a janela é desmontada e fecha. Cada janela tem uma chave própria
@@ -173,7 +203,7 @@ function Janela({
       </button>
 
       <dialog ref={janela} className="janela" aria-label={titulo}>
-        <form action={enviar} aria-busy={enviando}>
+        <form action={enviar} onSubmit={aoConfirmar} aria-busy={enviando}>
           <div className="caixa-cabecalho">{titulo}</div>
           <div className="caixa-corpo janela-corpo">
             {children}

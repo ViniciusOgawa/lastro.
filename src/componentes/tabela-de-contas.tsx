@@ -43,12 +43,15 @@ export function TabelaDeContas({
   dataDeHoje,
   comAno = false,
   comHora = false,
+  somenteAbertas = false,
 }: {
   contas: Conta[];
   dataDeHoje: string;
   comAno?: boolean;
   /** Mostra a hora em que cada boleto foi lançado. */
   comHora?: boolean;
+  /** A lista só tem boletos em aberto (o pago sai dela). */
+  somenteAbertas?: boolean;
 }) {
   return (
     <div className="tabela-rolagem">
@@ -102,6 +105,7 @@ export function TabelaDeContas({
                 <td className="c-acoes">
                   <AcoesConta
                     hoje={dataDeHoje}
+                    pagarTiraDaLista={somenteAbertas}
                     conta={{
                       id: conta.id,
                       descricao: nome,

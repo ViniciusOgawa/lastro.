@@ -192,7 +192,7 @@ export default async function PaginaRelatorios({
               </ul>
             </div>
             <ul className="grafico caixa-corpo">
-              {linhas.map((linha) => {
+              {linhas.map((linha, indice) => {
                 const partes = SITUACOES.filter(({ chave }) => linha[chave] > 0);
                 const descricao = partes
                   .map(({ chave, rotulo }) => `${rotulo}: ${formatarMoeda(linha[chave])}`)
@@ -209,7 +209,13 @@ export default async function PaginaRelatorios({
                     >
                       <span
                         className="grafico-barra"
-                        style={{ width: `${(linha.total / maior) * 100}%` }}
+                        style={
+                          {
+                            width: `${(linha.total / maior) * 100}%`,
+                            // As barras crescem uma depois da outra.
+                            "--atraso": `${Math.min(indice, 12) * 40}ms`,
+                          } as React.CSSProperties
+                        }
                       >
                         {partes.map(({ chave, rotulo }) => (
                           <span

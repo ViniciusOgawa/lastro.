@@ -179,14 +179,23 @@ export default async function PaginaInicial() {
       {atrasadas.length > 0 && (
         <section className="caixa caixa-perigo espaco-abaixo">
           <div className="caixa-cabecalho">Atrasadas</div>
-          <TabelaDeContas contas={atrasadas} dataDeHoje={dataDeHoje} comAno />
+          <TabelaDeContas
+            contas={atrasadas}
+            dataDeHoje={dataDeHoje}
+            comAno
+            somenteAbertas
+          />
         </section>
       )}
 
       {deHoje.length > 0 && (
         <section className="caixa caixa-atencao espaco-abaixo">
           <div className="caixa-cabecalho">Vencem hoje</div>
-          <TabelaDeContas contas={deHoje} dataDeHoje={dataDeHoje} />
+          <TabelaDeContas
+            contas={deHoje}
+            dataDeHoje={dataDeHoje}
+            somenteAbertas
+          />
         </section>
       )}
 
@@ -195,7 +204,11 @@ export default async function PaginaInicial() {
           <div className="caixa-cabecalho">
             Próximos {DIAS_A_FRENTE} dias, até {formatarData(limite)}
           </div>
-          <TabelaDeContas contas={proximas} dataDeHoje={dataDeHoje} />
+          <TabelaDeContas
+            contas={proximas}
+            dataDeHoje={dataDeHoje}
+            somenteAbertas
+          />
         </section>
       )}
     </>

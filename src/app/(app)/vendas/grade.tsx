@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   formatarDiaMes,
@@ -303,7 +304,15 @@ function Situacao({
     return <span className="etiqueta etiqueta-neutra">Fechado</span>;
   }
   if (!vazia(linha)) {
-    return <span className="etiqueta etiqueta-verde">Salvo</span>;
+    // Logo depois de salvar, o visto se desenha; ao abrir a tela, não.
+    return (
+      <span className="etiqueta etiqueta-verde etiqueta-com-icone">
+        {estado?.tipo === "salvo" && (
+          <Check className="icone visto-animado" aria-hidden />
+        )}
+        Salvo
+      </span>
+    );
   }
   return hoje ? (
     <span className="etiqueta etiqueta-neutra">Hoje</span>
