@@ -63,5 +63,9 @@ function irPara(request: NextRequest, caminho: string, origem?: NextResponse) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  // Arquivos públicos (ícones e manifesto) passam sem pedir login: o
+  // navegador os busca antes de a pessoa entrar.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest.webmanifest|icones/).*)",
+  ],
 };
