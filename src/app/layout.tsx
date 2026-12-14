@@ -1,36 +1,27 @@
 import type { Metadata } from "next";
-import { Marcellus } from "next/font/google";
-import { cookies } from "next/headers";
-import { COOKIE_DO_TEMA } from "@/lib/tema";
+import { Barlow } from "next/font/google";
+import { NOME_DO_SISTEMA } from "@/componentes/marca";
 import "./globals.css";
 
-// Letra serifada dos títulos, próxima da do logo.
-const marca = Marcellus({
-  weight: "400",
+// Fonte do logotipo (licença SIL OFL, que permite uso em logo).
+const fonteDaMarca = Barlow({
+  weight: "600",
   subsets: ["latin"],
   variable: "--fonte-marca",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Harmonia",
-    template: "%s · Harmonia",
+    default: NOME_DO_SISTEMA,
+    template: `%s · ${NOME_DO_SISTEMA}`,
   },
-  description: "Controle de contas a pagar da loja.",
+  description: "Boletos, vendas e relatórios financeiros da empresa.",
   robots: { index: false, follow: false },
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const escolhido = (await cookies()).get(COOKIE_DO_TEMA)?.value;
-  const tema = escolhido === "escuro" ? "escuro" : "claro";
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="pt-BR"
-      className={marca.variable}
-      data-tema={tema}
-      suppressHydrationWarning
-    >
+    <html lang="pt-BR" className={fonteDaMarca.variable}>
       <body>{children}</body>
     </html>
   );

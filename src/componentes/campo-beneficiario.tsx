@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 /** Quantas sugestões aparecem de uma vez. */
 const MAXIMO_DE_SUGESTOES = 8;
 
-/** Sem acentos e sem maiúsculas: "Confecções" e "confeccoes" batem. */
+/** Sem acentos e sem maiúsculas: "Comércio" e "comercio" batem. */
 const normalizar = (texto: string) =>
   texto
     .normalize("NFD")

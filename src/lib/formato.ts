@@ -52,7 +52,7 @@ export function formatarData(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-/** Data de hoje na loja (horário de Brasília), como "AAAA-MM-DD". */
+/** Data de hoje na empresa (horário de Brasília), como "AAAA-MM-DD". */
 export function hoje(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",

@@ -8,7 +8,14 @@ import {
   type Conta,
 } from "@/componentes/tabela-de-contas";
 import { formatarData, formatarMoeda, hoje } from "@/lib/formato";
-import { somarDias } from "@/lib/meses";
+import {
+  dataDoDia,
+  deslocarMes,
+  diasNoMes,
+  lerMes,
+  nomeMes,
+  somarDias,
+} from "@/lib/meses";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { exigirUsuario } from "@/lib/usuario";
 import { COLUNAS_DA_VENDA, totalDaVenda, type Venda } from "@/lib/vendas";
@@ -23,7 +30,15 @@ export default async function PaginaInicial() {
 
   const supabase = await criarClienteServidor();
 
-  const [{ data, error }, doMes] = await Promise.all([
+  // Mesmo trecho do mês anterior, para comparar: de 1/11 a 14/11 se hoje é
+  // 14/12. Em mês mais curto, vai até o último dia dele.
+  const mesAnterior = deslocarMes(lerMes(undefined, dataDeHoje), -1);
+  const fimAnterior = dataDoDia(
+    mesAnterior,
+    Math.min(Number(dataDeHoje.slice(8, 10)), diasNoMes(mesAnterior)),
+  );
+
+  const [{ data, error }, doMes, doMesAnterior] = await Promise.all([
     supabase
       .from("contas")
       .select(COLUNAS_DA_CONTA)
@@ -36,11 +51,25 @@ export default async function PaginaInicial() {
       .select(COLUNAS_DA_VENDA)
       .gte("dia", `${dataDeHoje.slice(0, 7)}-01`)
       .lte("dia", dataDeHoje),
+    supabase
+      .from("vendas")
+      .select(COLUNAS_DA_VENDA)
+      .gte("dia", dataDoDia(mesAnterior, 1))
+      .lte("dia", fimAnterior),
   ]);
 
   const vendas = (doMes.data ?? []) as unknown as Venda[];
   const vendasDoMes = vendas.reduce((soma, v) => soma + totalDaVenda(v), 0);
   const vendaDeHoje = vendas.find((venda) => venda.dia === dataDeHoje);
+  const vendasAntes = ((doMesAnterior.data ?? []) as unknown as Venda[]).reduce(
+    (soma, v) => soma + totalDaVenda(v),
+    0,
+  );
+  const variacao =
+    vendasAntes > 0
+      ? Math.round(((vendasDoMes - vendasAntes) / vendasAntes) * 100)
+      : null;
+  const nomeAnterior = nomeMes(mesAnterior).split(" ")[0].toLowerCase();
 
   const contas = (data ?? []) as unknown as Conta[];
   const atrasadas = contas.filter((conta) => conta.vencimento < dataDeHoje);
@@ -51,6 +80,7 @@ export default async function PaginaInicial() {
     <>
       <div className="pagina-titulo">
         <div>
+          <span className="sobretitulo">Visão geral</span>
           <h1>Olá, {usuario.nome}</h1>
           <p className="suave">Hoje é {formatarData(dataDeHoje)}.</p>
         </div>
@@ -115,14 +145,22 @@ export default async function PaginaInicial() {
                 {!vendaDeHoje
                   ? "ainda não lançadas"
                   : vendaDeHoje.fechado
-                    ? "loja fechada"
+                    ? "fechado"
                     : "lançadas"}
               </dd>
             </div>
             <div className="caixa resumo-item">
               <dt>Neste mês</dt>
               <dd className="numero">{formatarMoeda(vendasDoMes)}</dd>
-              <dd className="resumo-detalhe">até hoje</dd>
+              <dd
+                className={`resumo-detalhe ${
+                  variacao === null ? "" : variacao >= 0 ? "sucesso" : "perigo"
+                }`}
+              >
+                {variacao === null
+                  ? `sem vendas no mesmo período de ${nomeAnterior}`
+                  : `${variacao > 0 ? "+" : ""}${variacao}% sobre o mesmo período de ${nomeAnterior}`}
+              </dd>
             </div>
           </dl>
         </>

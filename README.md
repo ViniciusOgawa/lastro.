@@ -1,12 +1,45 @@
-# Harmonia
+# lastro
 
-Controle dos boletos a pagar da loja: vencimentos, parcelas, pagamentos e
-relatórios por beneficiário (semana, mês e ano).
+Sistema web de controle financeiro para pequenas empresas: boletos a pagar,
+vendas do dia e relatórios, num lugar só.
+
+## O que o sistema faz
+
+| Tela | Para que serve |
+|---|---|
+| **Início** | Boletos atrasados, que vencem hoje e nos próximos 7 dias; vendas de hoje e do mês, comparadas com o mesmo período do mês anterior |
+| **Mês** | Calendário com o total de cada dia, totais do mês (pago e a pagar) e a lista de boletos com paginação |
+| **Lançar boleto** | Beneficiário com busca, valor com máscara e só o dia do vencimento, com o mês travado; Enter salva e prepara o próximo |
+| **Últimos lançados** | Os boletos na ordem em que foram cadastrados, agrupados por dia, para conferir com o papel |
+| **Vendas** | Uma linha por dia com dinheiro, Pix, débito e crédito; cada dia é salvo sozinho |
+| **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário |
+| **Beneficiários** | Cadastro de quem emite os boletos |
+
+Cada boleto pode ser pago (com data e valor reais, que podem incluir juros),
+editado ou cancelado. Boletos cancelados saem das listas e dos totais, mas
+continuam guardados no banco.
 
 ## Tecnologia
 
-- [Next.js](https://nextjs.org) (TypeScript) para as telas e o servidor.
-- [Supabase](https://supabase.com) para o banco de dados (Postgres) e o login.
+- [Next.js](https://nextjs.org) 16 com TypeScript, para as telas e o servidor.
+- [Supabase](https://supabase.com), para o banco de dados (Postgres) e o login.
+- [Lucide](https://lucide.dev), para os ícones.
+- [Barlow](https://fonts.google.com/specimen/Barlow) (licença SIL OFL), para o
+  logotipo.
+
+## Configuração
+
+As variáveis ficam num arquivo `.env.local`, que não vai para o repositório.
+Use o [`.env.example`](.env.example) como modelo.
+
+| Variável | Obrigatória | O que é |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Sim | Endereço do projeto no Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim | Chave **publicável** do projeto |
+| `NOME_DA_EMPRESA` | Não | Nome da empresa, mostrado no menu abaixo do logotipo |
+
+Use sempre a chave publicável. A chave secreta (`service_role`) nunca deve ir
+para o `.env.local`, para a Vercel nem para o código.
 
 ## Como rodar no computador
 
@@ -16,8 +49,7 @@ relatórios por beneficiário (semana, mês e ano).
    npm install
    ```
 
-2. Copie `.env.example` para `.env.local` e preencha com o endereço e a chave
-   pública do projeto no Supabase.
+2. Crie o `.env.local` a partir do `.env.example` e preencha as variáveis.
 
 3. Inicie o servidor e abra <http://localhost:3000>:
 
@@ -25,36 +57,42 @@ relatórios por beneficiário (semana, mês e ano).
    npm run dev
    ```
 
+Para conferir o código e gerar a versão de produção:
+
+```bash
+npm run lint
+```
+
+```bash
+npm run build
+```
+
 ## Preparar o Supabase (uma única vez)
 
 1. Crie um projeto em <https://supabase.com>.
-2. No **SQL Editor**, cole e execute, nesta ordem, o conteúdo de cada arquivo
-   de [`supabase/migrations`](supabase/migrations):
-   - `0001_esquema_inicial.sql`: cria as tabelas.
-   - `0002_beneficiario_da_descricao.sql`: passa para o cadastro de
-     beneficiários os nomes digitados na descrição dos boletos antigos. Num
-     banco novo, não faz nada.
-   - `0003_vendas.sql`: cria a tabela das vendas de cada dia.
-3. Em **Authentication**, desligue a opção que permite novos cadastros
-   ("Allow new users to sign up"). O sistema não tem tela de cadastro, e todo
-   usuário logado enxerga todos os dados.
-4. Ainda em **Authentication > Users**, crie os dois usuários (e-mail e senha).
+2. No **SQL Editor**, rode, nesta ordem, cada arquivo de
+   [`supabase/migrations`](supabase/migrations):
+
+   | Arquivo | O que faz |
+   |---|---|
+   | `0001_esquema_inicial.sql` | Cria as tabelas, as regras de acesso e as categorias iniciais |
+   | `0002_beneficiario_da_descricao.sql` | Liga boletos antigos aos beneficiários pelo nome digitado na descrição; num banco novo, não faz nada |
+   | `0003_vendas.sql` | Cria a tabela das vendas de cada dia |
+
+3. Em **Authentication > Sign In / Providers**, desligue **Allow new users to
+   sign up**. O sistema não tem tela de cadastro.
+4. Em **Authentication > Users**, crie os usuários (e-mail e senha).
 
 ## Publicar na internet (Vercel)
 
 1. Crie uma conta em <https://vercel.com> entrando com o GitHub.
-2. Em **Add New > Project**, importe o repositório `financeiro-loja`. A Vercel
-   reconhece o Next.js sozinha; não mude os comandos de build.
-3. Antes de clicar em **Deploy**, abra **Environment Variables** e cadastre as
-   duas variáveis, com os mesmos valores do seu `.env`:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-4. Clique em **Deploy**. Ao terminar, a Vercel mostra o endereço do sistema.
-
-Depois disso, cada envio ao ramo `main` publica a nova versão sozinho.
-
-Use sempre a chave **publicável** do Supabase. A chave secreta
-(`service_role`) nunca deve ser cadastrada aqui.
+2. Em **Add New > Project**, importe este repositório. A Vercel reconhece o
+   Next.js sozinha; não mude os comandos de build.
+3. Em **Settings > Environment Variables**, cadastre as variáveis da tabela de
+   configuração.
+4. Clique em **Deploy**. Depois disso, cada envio ao ramo `main` publica uma
+   nova versão sozinho. Uma variável nova ou alterada só vale depois de um novo
+   deploy.
 
 ## Estrutura
 
@@ -62,13 +100,32 @@ Use sempre a chave **publicável** do Supabase. A chave secreta
 |---|---|
 | `src/app/login` | Tela de entrada e ações de entrar e sair |
 | `src/app/(app)` | Telas internas, só para quem está logado |
+| `src/app/(app)/contas` | Lançar, editar, pagar e cancelar boletos; últimos lançados |
+| `src/app/(app)/vendas` | Registro diário de vendas |
+| `src/app/(app)/relatorios` | Relatórios por período e por beneficiário |
+| `src/componentes` | Peças de tela reaproveitadas: menu, tabela de boletos, paginação, logotipo |
+| `src/lib` | Regras sem tela: datas, valores, períodos, consultas ao banco |
 | `src/lib/supabase` | Conexão com o Supabase |
-| `src/lib/usuario.ts` | Conferência do usuário logado |
 | `src/proxy.ts` | Renova a sessão e barra quem não está logado |
 | `src/app/globals.css` | Cores, fontes e componentes visuais |
 | `supabase/migrations` | Esquema do banco de dados |
 
-No banco, os beneficiários ficam na tabela `favorecidos` e os boletos na
-tabela `contas`. As tabelas `categorias` e `recorrencias` e a coluna
-`descricao` são de versões anteriores: continuam guardadas, mas o sistema não
-as usa mais.
+## Identidade visual
+
+- **Logotipo:** "lastro" em minúsculas na fonte Barlow, seguido de um ponto
+  quadrado azul. Fica em [`src/componentes/marca.tsx`](src/componentes/marca.tsx).
+- **Ícone da aba:** um "l." branco com o ponto azul num quadrado grafite, em
+  [`src/app/icon.svg`](src/app/icon.svg).
+- **Cores:** grafite `#1f2329` no menu e no login; azul aço `#3d5a80` sobre
+  fundos claros e `#9fb6d6` sobre o grafite.
+
+## Observações sobre o banco
+
+- No banco, os beneficiários ficam na tabela `favorecidos` e os boletos na
+  tabela `contas`.
+- As tabelas `categorias`, `recorrencias` e `compras` e as colunas
+  `descricao` e `observacao` são de versões anteriores. Continuam guardadas,
+  mas o sistema não as usa mais.
+- Todo usuário logado enxerga todos os dados. O sistema atende **uma empresa
+  por banco**: para outra empresa, use outro projeto no Supabase e outro
+  deploy.

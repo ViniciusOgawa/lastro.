@@ -145,7 +145,11 @@ export default async function PaginaDoMes({ searchParams }: PageProps<"/mes">) {
         <div className="caixa resumo-item">
           <dt>Já pago</dt>
           <dd className="numero sucesso">{formatarMoeda(somar(pagas))}</dd>
-          <dd className="resumo-detalhe">{plural(pagas.length)}</dd>
+          <dd className="resumo-detalhe">
+            {plural(pagas.length)}
+            {contas.length > 0 &&
+              ` · ${Math.round((somar(pagas) / somar(contas)) * 100)}% do mês`}
+          </dd>
         </div>
         <div className="caixa resumo-item">
           <dt>Falta pagar</dt>

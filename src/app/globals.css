@@ -1,86 +1,54 @@
 /*
- * Tema visual: preto e dourado, como o logo da loja. O menu é sempre preto; o
- * resto da tela tem um tema claro e um escuro, escolhido pelo botão no menu.
+ * Tema visual executivo do Lastro: grafite, branco e azul aço, a cor da
+ * marca. Cantos quase retos, linhas finas e números alinhados.
  */
 
 :root {
   --fonte: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
     Helvetica, Arial, sans-serif;
-  --fonte-titulo: var(--fonte-marca), Georgia, serif;
   --fonte-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
-  /* Marca: iguais nos dois temas. */
   --preto: #000000;
-  --dourado: #e3bb68;
-  --sobre-preto: #cbc5b8;
+  --grafite: #1f2329;
+  /* Azul aço da marca: claro sobre o grafite, escuro sobre o branco. */
+  --marca: #9fb6d6;
+  --marca-linha: #3d5a80;
+  --sobre-preto: #a8b0ba;
 
-  --fundo-pagina: #f4f4f3;
+  --fundo-pagina: #f5f6f8;
   --fundo: #ffffff;
-  --fundo-suave: #f8f7f5;
-  --borda: #dbd8d2;
-  --borda-suave: #e8e6e1;
+  --fundo-suave: #f6f7f9;
+  --borda: #dce0e5;
+  --borda-suave: #e8ebef;
 
-  --texto: #1a1815;
-  --texto-suave: #655f55;
+  --texto: #1d2127;
+  --texto-suave: #5d6672;
   --texto-sobre-cor: #ffffff;
 
-  --destaque: #7d5a14;
-  --destaque-fundo: #f7eed9;
+  --destaque: #3d5a80;
+  --destaque-fundo: #e9eef5;
   --sobre-destaque: #ffffff;
-  --principal: #14120e;
-  --principal-hover: #332d21;
-  --sobre-principal: #ecc873;
+  --principal: #1f2329;
+  --principal-hover: #3a414b;
+  --sobre-principal: #ffffff;
 
-  --verde: #1a7f37;
-  --verde-fundo: #e0f5e5;
-  --vermelho: #c0222c;
-  --vermelho-fundo: #fdecea;
-  --vermelho-borda: #ef9a9a88;
-  --amarelo: #a8480b;
-  --amarelo-fundo: #fdecdf;
-  --amarelo-borda: #e8a87c88;
+  --verde: #1d6b3c;
+  --verde-fundo: #e4f0e8;
+  --vermelho: #a8231b;
+  --vermelho-fundo: #fbeceb;
+  --vermelho-borda: #e8a39d99;
+  --amarelo: #8f4a0c;
+  --amarelo-fundo: #f9ecdc;
+  --amarelo-borda: #e2b48399;
 
   --botao-fundo: #ffffff;
-  --botao-fundo-hover: #f3f1ed;
-  --foco: #9a7425;
+  --botao-fundo-hover: #f1f3f5;
+  --foco: #3d5a80;
   --sombra: 0 0 transparent;
-  --raio: 8px;
+  --raio: 3px;
 
   color-scheme: light;
-}
-
-:root[data-tema="escuro"] {
-  --fundo-pagina: #0c0b0a;
-  --fundo: #151412;
-  --fundo-suave: #1e1c18;
-  --borda: #3a362e;
-  --borda-suave: #2a2721;
-
-  --texto: #f1ede4;
-  --texto-suave: #a9a294;
-
-  --destaque: #e3bb68;
-  --destaque-fundo: #e3bb6822;
-  --sobre-destaque: #14110a;
-  --principal: #dcb35a;
-  --principal-hover: #ebca80;
-  --sobre-principal: #14110a;
-
-  --verde: #58c46c;
-  --verde-fundo: #2ea04326;
-  --vermelho: #ff7b72;
-  --vermelho-fundo: #f851491f;
-  --vermelho-borda: #f8514966;
-  --amarelo: #f0975a;
-  --amarelo-fundo: #f0975a1f;
-  --amarelo-borda: #f0975a66;
-
-  --botao-fundo: #211f1a;
-  --botao-fundo-hover: #2d2a23;
-  --foco: #e3bb68;
-
-  color-scheme: dark;
 }
 
 *,
@@ -117,7 +85,6 @@ p {
 }
 
 h1 {
-  font-family: var(--fonte-titulo);
   font-size: 1.875rem;
   font-weight: 400;
   line-height: 1.25;
@@ -295,6 +262,7 @@ a:hover {
 
 /* ---------- Tela de entrada ---------- */
 
+/* Fundo liso na cor do menu, com a marca acima de um cartão branco. */
 .entrar {
   display: flex;
   flex-direction: column;
@@ -302,13 +270,32 @@ a:hover {
   justify-content: center;
   min-height: 100vh;
   padding: 2rem 1rem;
-  background: var(--preto);
+  background: var(--grafite);
 }
 
-.entrar-logo {
-  width: 14rem;
-  height: 14rem;
+.entrar-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 23rem;
+  padding: 1.75rem;
+  border-radius: var(--raio);
+  background: var(--fundo);
+  box-shadow: 0 16px 40px #00000040;
+}
+
+.entrar-marca {
   margin-bottom: 1.5rem;
+  color: #ffffff;
+  font-size: 2.75rem;
+}
+
+
+.entrar-titulo {
+  align-self: flex-start;
+  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
 }
 
 .entrar-caixa {
@@ -316,22 +303,20 @@ a:hover {
   flex-direction: column;
   gap: 1rem;
   width: 100%;
-  max-width: 21rem;
-  padding: 1.25rem;
 }
 
 .entrar-rodape {
   width: 100%;
-  max-width: 21rem;
-  margin-top: 1rem;
+  max-width: 23rem;
+  margin-top: 1.25rem;
+  padding: 0 0.5rem;
+  color: var(--sobre-preto);
   font-size: 0.875rem;
   text-align: center;
-  color: var(--sobre-preto);
 }
 
 .entrar .aviso {
   width: 100%;
-  max-width: 21rem;
   margin-bottom: 1rem;
 }
 
@@ -1154,13 +1139,9 @@ form[aria-busy="true"] button[type="submit"]::before,
 
 /* Cores das situações no gráfico (paleta de status, igual nos dois temas). */
 :root {
-  --grafico-pago: #0ca30c;
+  --grafico-pago: #2f8f63;
   --grafico-a-vencer: #8c959f;
-  --grafico-atrasado: #d03b3b;
-}
-
-:root[data-tema="escuro"] {
-  --grafico-a-vencer: #656c76;
+  --grafico-atrasado: #b8362e;
 }
 
 .amostra {
@@ -1582,17 +1563,8 @@ form[aria-busy="true"] button[type="submit"]::before,
   justify-content: center;
 }
 
-.cabecalho-logo {
-  width: 8.5rem;
-  height: 8.5rem;
-}
 
-.cabecalho-nome {
-  display: none;
-  color: var(--dourado);
-  font-family: var(--fonte-titulo);
-  font-size: 1.375rem;
-}
+
 
 .menu {
   display: flex;
@@ -1613,19 +1585,19 @@ form[aria-busy="true"] button[type="submit"]::before,
 }
 
 .menu-item:hover {
-  background: #1a1712;
+  background: #2a2f37;
   color: #ffffff;
   text-decoration: none;
 }
 
 .menu-item[aria-current="page"] {
-  background: #241e12;
-  color: var(--dourado);
+  background: #2a2f37;
+  color: var(--marca);
   font-weight: 600;
 }
 
 .cabecalho :focus-visible {
-  outline-color: var(--dourado);
+  outline-color: var(--marca);
 }
 
 .cabecalho-usuario {
@@ -1635,7 +1607,7 @@ form[aria-busy="true"] button[type="submit"]::before,
   gap: 0.5rem;
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid #2a2415;
+  border-top: 1px solid #323843;
   font-size: 0.9375rem;
 }
 
@@ -1656,24 +1628,14 @@ form[aria-busy="true"] button[type="submit"]::before,
 }
 
 .cabecalho .botao {
-  border-color: #3a3325;
+  border-color: #3d444f;
   background: transparent;
   color: var(--sobre-preto);
 }
 
 .cabecalho .botao:hover {
-  background: #1a1712;
+  background: #2a2f37;
   color: #ffffff;
-}
-
-/* O botão de tema mostra o ícone do tema para o qual vai mudar. */
-.tema-sol,
-:root[data-tema="escuro"] .tema-lua {
-  display: none;
-}
-
-:root[data-tema="escuro"] .tema-sol {
-  display: block;
 }
 
 .pagina {
@@ -1705,14 +1667,8 @@ form[aria-busy="true"] button[type="submit"]::before,
     text-decoration: none;
   }
 
-  .cabecalho-logo {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
 
-  .cabecalho-nome {
-    display: block;
-  }
+  
 
   .cabecalho-usuario {
     flex-wrap: nowrap;
@@ -1759,14 +1715,11 @@ form[aria-busy="true"] button[type="submit"]::before,
 /* ---------- Listas de escolha ---------- */
 
 /* Seta do Lucide (chevron-down) no lugar da do navegador, que fica colada na
-   borda. Numa imagem de fundo a cor precisa vir pronta, uma para cada tema. */
+   borda. Numa imagem de fundo a cor precisa vir pronta. */
 :root {
   --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23655f55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
-:root[data-tema="escuro"] {
-  --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a294' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
 
 select.entrada {
   padding-right: 2.75rem;
@@ -1790,4 +1743,165 @@ select.entrada {
 
 .mes-travado .form-linha .entrada + .entrada {
   flex: 2 1 0;
+}
+
+/* ---------- Estilo executivo ---------- */
+
+h1 {
+  font-family: var(--fonte);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Rótulos pequenos em maiúsculas: títulos de colunas e de indicadores. */
+.sobretitulo,
+.tabela th,
+.resumo-item dt,
+.calendario-cabecalho {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sobretitulo {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--texto-suave);
+}
+
+.pagina-titulo {
+  padding-bottom: 0.875rem;
+  border-bottom: 2px solid var(--texto);
+}
+
+.resumo-item {
+  border: 0;
+  border-top: 2px solid var(--marca-linha);
+  border-radius: 2px;
+}
+
+.tabela th {
+  border-bottom: 1px solid var(--texto);
+  background: transparent;
+}
+
+.caixa-cabecalho {
+  background: var(--fundo);
+}
+
+.etiqueta {
+  border-radius: 2px;
+}
+
+.seletor-item[aria-current="page"],
+.paginacao-numero[aria-current="page"] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.botao-principal:focus-visible {
+  outline-color: var(--marca-linha);
+}
+
+/* Menu lateral grafite, com a marca do sistema e o nome da empresa. */
+.cabecalho {
+  background: var(--grafite);
+}
+
+.cabecalho-marca {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem 0.875rem 0.5rem;
+  color: var(--marca);
+  font-size: 1.375rem;
+}
+
+.cabecalho-marca .marca {
+  color: #ffffff;
+  font-size: 1.875rem;
+}
+
+.cabecalho-empresa {
+  color: var(--sobre-preto);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.cabecalho-marca:hover {
+  text-decoration: none;
+}
+
+
+
+.menu-item {
+  border-radius: 0;
+}
+
+.menu-item:hover {
+  background: #2a2f37;
+}
+
+.menu-item[aria-current="page"] {
+  background: transparent;
+  box-shadow: inset 2px 0 0 var(--marca);
+  color: #ffffff;
+}
+
+.cabecalho-usuario {
+  border-top-color: #323843;
+}
+
+.cabecalho .botao {
+  border-color: #3d444f;
+}
+
+.cabecalho .botao:hover {
+  background: #2a2f37;
+}
+
+@media (max-width: 60rem) {
+  .cabecalho-marca {
+    padding: 0;
+  }
+
+  .menu-item[aria-current="page"] {
+    box-shadow: inset 0 -2px 0 var(--marca);
+  }
+}
+
+/* ---------- Marca ---------- */
+
+.marca {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--fonte-marca), "Bahnschrift", var(--fonte);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Ponto final quadrado, na altura da linha de base. */
+.marca-ponto {
+  flex: none;
+  width: 0.19em;
+  height: 0.19em;
+  margin-left: 0.07em;
+  background: var(--marca);
+}
+
+@media (max-width: 60rem) {
+  .cabecalho-marca {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.625rem;
+    font-size: 1.25rem;
+  }
+
+  .cabecalho-empresa {
+    display: none;
+  }
 }

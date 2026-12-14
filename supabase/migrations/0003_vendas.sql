@@ -1,4 +1,4 @@
--- Vendas da loja: um registro por dia, com o total de cada forma de pagamento.
+-- Vendas da empresa: um registro por dia, com o total de cada forma de pagamento.
 -- Cria uma tabela nova; não mexe nos boletos nem em nenhum outro dado.
 --
 -- Rode uma única vez, no SQL Editor do Supabase. Se algo falhar no meio, nada
@@ -12,7 +12,7 @@ create table public.vendas (
   pix numeric(12, 2) not null default 0 check (pix >= 0),
   debito numeric(12, 2) not null default 0 check (debito >= 0),
   credito numeric(12, 2) not null default 0 check (credito >= 0),
-  -- Dia em que a loja não abriu: não conta como esquecido.
+  -- Dia em que a empresa não abriu: não conta como esquecido.
   fechado boolean not null default false,
   criado_por uuid references auth.users (id) default auth.uid(),
   criado_em timestamptz not null default now(),
