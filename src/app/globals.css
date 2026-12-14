@@ -2210,3 +2210,137 @@ a.dia,
   color: var(--destaque);
   text-decoration: none;
 }
+
+/* ---------- Caixa ---------- */
+
+.saldo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.saldo-form label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.saldo-form .entrada {
+  flex: 0 1 14rem;
+}
+
+.saldo-origem {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.amostra-positivo {
+  background: var(--marca-linha);
+}
+
+.grafico-caixa {
+  margin: 0;
+}
+
+.grafico-caixa svg {
+  display: block;
+  width: 100%;
+  height: 15rem;
+}
+
+.barra-positiva {
+  fill: var(--marca-linha);
+}
+
+.barra-negativa {
+  fill: var(--grafico-atrasado);
+}
+
+.grafico-caixa rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: crescer-coluna 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--ordem, 0) * 8ms);
+}
+
+@keyframes crescer-coluna {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.linha-zero {
+  stroke: var(--texto);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.grafico-caixa-eixo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.375rem;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.tabela-caixa .linha-negativa {
+  background: var(--vermelho-fundo);
+}
+
+.nota-caixa {
+  font-size: 0.8125rem;
+}
+
+/* ---------- Impressão e PDF ---------- */
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .casca {
+    display: block;
+  }
+
+  .cabecalho,
+  .nao-imprimir,
+  .progresso,
+  .acoes-linha,
+  .c-acoes,
+  .tabela th:last-child:empty {
+    display: none !important;
+  }
+
+  .pagina {
+    max-width: none;
+    padding: 0;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .caixa,
+  .resumo-item {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .tabela tr {
+    break-inside: avoid;
+  }
+
+  /* Cores de fundo das barras e etiquetas saem na impressão. */
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

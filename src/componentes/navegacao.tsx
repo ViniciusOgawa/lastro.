@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChartColumn,
   House,
+  Landmark,
   ShoppingBag,
 } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +15,7 @@ import { useEffect, useRef } from "react";
 const itens = [
   { href: "/", rotulo: "Início", Icone: House },
   { href: "/mes", rotulo: "Mês", Icone: CalendarDays },
+  { href: "/caixa", rotulo: "Caixa", Icone: Landmark },
   { href: "/vendas", rotulo: "Vendas", Icone: ShoppingBag },
   { href: "/relatorios", rotulo: "Relatórios", Icone: ChartColumn },
   { href: "/beneficiarios", rotulo: "Beneficiários", Icone: Building2 },

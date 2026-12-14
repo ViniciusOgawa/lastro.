@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { BotaoImprimir } from "@/componentes/botao-imprimir";
 import { formatarMoeda, hoje } from "@/lib/formato";
 import {
   lerTipoDePeriodo,
@@ -130,6 +131,7 @@ export default async function PaginaRelatorios({
           )}
         </div>
 
+        <div className="form-linha nao-imprimir">
         <nav className="seletor" aria-label="Tipo de período">
           {TIPOS_DE_PERIODO.map((opcao) => (
             <Link
@@ -142,6 +144,16 @@ export default async function PaginaRelatorios({
             </Link>
           ))}
         </nav>
+        <a
+          href={`/relatorios/exportar?periodo=${tipo}&data=${periodo.inicio}`}
+          className="botao"
+          download
+        >
+          <Download className="icone" aria-hidden />
+          Excel
+        </a>
+        <BotaoImprimir />
+        </div>
       </div>
 
       {error && (

@@ -11,8 +11,9 @@ vendas do dia e relatórios, num lugar só.
 | **Mês** | Calendário com o total de cada dia, totais do mês (pago e a pagar) e a lista de boletos com paginação |
 | **Lançar boleto** | Código de barras ou linha digitável que preenche valor e vencimento (com leitor USB), beneficiário com busca, foto ou PDF do boleto, mês travado; Enter salva e prepara o próximo |
 | **Últimos lançados** | Os boletos na ordem em que foram cadastrados, agrupados por dia, para conferir com o papel |
+| **Caixa** | Fluxo de caixa de 30, 60 ou 90 dias a partir do saldo informado: vendas pelo prazo de cada forma de pagamento, boletos no vencimento e dias no vermelho |
 | **Vendas** | Uma linha por dia com dinheiro, Pix, débito e crédito; cada dia é salvo sozinho |
-| **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário |
+| **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário; exporta para Excel (CSV) e PDF |
 | **Beneficiários** | Cadastro de quem emite os boletos |
 
 Cada boleto pode ser pago (com data e valor reais, que podem incluir juros),
@@ -79,6 +80,7 @@ npm run build
    | `0002_beneficiario_da_descricao.sql` | Liga boletos antigos aos beneficiários pelo nome digitado na descrição; num banco novo, não faz nada |
    | `0003_vendas.sql` | Cria a tabela das vendas de cada dia |
    | `0004_codigo_e_anexo.sql` | Acrescenta o código de barras e o anexo dos boletos, e cria o espaço de arquivos privado `boletos` |
+   | `0005_saldos.sql` | Cria a tabela do saldo informado, usada no fluxo de caixa |
 
 3. Em **Authentication > Sign In / Providers**, desligue **Allow new users to
    sign up**. O sistema não tem tela de cadastro.
