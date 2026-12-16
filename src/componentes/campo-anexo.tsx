@@ -2,20 +2,13 @@
 
 import { FileText, Paperclip, X } from "lucide-react";
 import { useRef, useState } from "react";
-import {
-  ESPACO_DE_ANEXOS,
-  TAMANHO_MAXIMO_DO_ANEXO,
-  TIPOS_DE_ANEXO,
-} from "@/lib/anexos";
-import { criarClienteNavegador } from "@/lib/supabase/navegador";
-
-type Estado =
-  | { tipo: "vazio" }
-  | { tipo: "enviando"; nome: string }
-  | { tipo: "pronto"; nome: string; caminho: string }
-  | { tipo: "erro"; texto: string };
+import { TAMANHO_MAXIMO_DO_ANEXO, TIPOS_DE_ANEXO } from "@/lib/anexos";
+import { extensaoDe } from "@/lib/enviar-anexo";
 
 type Props = {
+  /** Arquivo escolhido e ainda não enviado: só vai ao salvar o boleto. */
+  arquivo: File | null;
+  aoMudar: (arquivo: File | null) => void;
   /** Caminho de um anexo já salvo (na edição). */
   inicial?: string | null;
   /** Endereço para abrir o anexo já salvo. */
@@ -26,54 +19,43 @@ type Props = {
 };
 
 /**
- * Foto ou PDF do boleto. O arquivo vai direto do navegador para o espaço de
- * arquivos do Supabase; o formulário guarda só o caminho dele.
+ * Foto ou PDF do boleto. Só guarda a escolha; quem envia o arquivo é
+ * `salvarComAnexo`, quando o boleto é salvo.
  */
 export function CampoAnexo({
+  arquivo,
+  aoMudar,
   inicial = null,
   enderecoDoAtual,
   aoEscolherFoto,
   dica = "No celular, dá para tirar a foto na hora.",
 }: Props) {
-  const [estado, setEstado] = useState<Estado>(
-    inicial ? { tipo: "pronto", nome: "Anexo salvo", caminho: inicial } : { tipo: "vazio" },
-  );
+  const [atual, setAtual] = useState(inicial);
+  const [erro, setErro] = useState("");
   const seletor = useRef<HTMLInputElement>(null);
 
-  async function enviar(arquivo: File) {
-    const extensao = arquivo.name.split(".").pop()?.toLowerCase() ?? "";
-    const tipo = TIPOS_DE_ANEXO[extensao];
-    if (!tipo) {
-      setEstado({ tipo: "erro", texto: "Envie uma foto (JPG, PNG, WEBP, HEIC) ou um PDF." });
+  function escolher(novo: File) {
+    const extensao = extensaoDe(novo);
+    if (!TIPOS_DE_ANEXO[extensao]) {
+      setErro("Escolha uma foto (JPG, PNG, WEBP, HEIC) ou um PDF.");
       return;
     }
-    if (arquivo.size > TAMANHO_MAXIMO_DO_ANEXO) {
-      setEstado({ tipo: "erro", texto: "O arquivo passa de 10 MB." });
+    // A foto é reduzida antes do envio; o PDF vai como está.
+    if (extensao === "pdf" && novo.size > TAMANHO_MAXIMO_DO_ANEXO) {
+      setErro("O arquivo passa de 10 MB.");
       return;
     }
-    setEstado({ tipo: "enviando", nome: arquivo.name });
-    if (extensao !== "pdf") aoEscolherFoto?.(arquivo);
-    const mes = new Date().toISOString().slice(0, 7);
-    const caminho = `${mes}/${crypto.randomUUID()}.${extensao}`;
-    const { error } = await criarClienteNavegador()
-      .storage.from(ESPACO_DE_ANEXOS)
-      .upload(caminho, arquivo, { contentType: tipo, upsert: false });
-    if (error) {
-      setEstado({ tipo: "erro", texto: "Não foi possível enviar o arquivo. Tente de novo." });
-      return;
-    }
-    setEstado({ tipo: "pronto", nome: arquivo.name, caminho });
+    setErro("");
+    aoMudar(novo);
+    if (extensao !== "pdf") aoEscolherFoto?.(novo);
   }
-
-  const caminho = estado.tipo === "pronto" ? estado.caminho : "";
-  const ehOAtual = Boolean(inicial) && caminho === inicial;
 
   return (
     <div className="campo inteira">
       <span className="campo-rotulo">
         Foto ou PDF do boleto <span className="suave">(opcional)</span>
       </span>
-      <input type="hidden" name="anexo" value={caminho} />
+      <input type="hidden" name="anexo" value={atual ?? ""} />
       <input
         ref={seletor}
         type="file"
@@ -82,21 +64,21 @@ export function CampoAnexo({
         tabIndex={-1}
         aria-hidden
         onChange={(evento) => {
-          const arquivo = evento.target.files?.[0];
+          const novo = evento.target.files?.[0];
           evento.target.value = "";
-          if (arquivo) enviar(arquivo);
+          if (novo) escolher(novo);
         }}
       />
 
-      {estado.tipo === "pronto" ? (
+      {arquivo || atual ? (
         <div className="anexo-escolhido">
           <FileText className="icone" aria-hidden />
-          {ehOAtual && enderecoDoAtual ? (
+          {arquivo ? (
+            <span>{arquivo.name}</span>
+          ) : (
             <a href={enderecoDoAtual} target="_blank" rel="noreferrer">
               Ver anexo atual
             </a>
-          ) : (
-            <span>{estado.nome}</span>
           )}
           <button
             type="button"
@@ -109,7 +91,11 @@ export function CampoAnexo({
             type="button"
             className="botao botao-pequeno"
             aria-label="Remover anexo"
-            onClick={() => setEstado({ tipo: "vazio" })}
+            onClick={() => {
+              // Primeiro desfaz a escolha nova; depois, tira o anexo salvo.
+              if (arquivo) aoMudar(null);
+              else setAtual(null);
+            }}
           >
             <X className="icone" aria-hidden />
           </button>
@@ -119,15 +105,17 @@ export function CampoAnexo({
           <button
             type="button"
             className="botao"
-            aria-busy={estado.tipo === "enviando"}
-            disabled={estado.tipo === "enviando"}
             onClick={() => seletor.current?.click()}
           >
             <Paperclip className="icone" aria-hidden />
-            {estado.tipo === "enviando" ? `Enviando ${estado.nome}…` : "Anexar arquivo"}
+            Anexar arquivo
           </button>
-          {estado.tipo === "erro" && <span className="texto-erro">{estado.texto}</span>}
         </div>
+      )}
+      {erro && (
+        <span className="texto-erro" role="alert">
+          {erro}
+        </span>
       )}
       <span className="dica">{dica}</span>
     </div>

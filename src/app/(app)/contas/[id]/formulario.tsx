@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { CampoAnexo } from "@/componentes/campo-anexo";
 import { CampoBeneficiario } from "@/componentes/campo-beneficiario";
 import { CampoCodigo } from "@/componentes/campo-codigo";
 import type { LeituraDoBoleto } from "@/lib/boleto";
+import { salvarComAnexo } from "@/lib/enviar-anexo";
 import { formatarValorDeCampo, mascararValor } from "@/lib/formato";
 import { editarConta, type CamposEdicao, type EstadoEdicao } from "../actions";
 
@@ -50,7 +51,12 @@ export function FormularioEdicao({
   voltarPara,
   volta,
 }: Props) {
-  const [estado, acao, enviando] = useActionState(editarConta, estadoInicial);
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [estado, acao, enviando] = useActionState(
+    (anterior: EstadoEdicao, formData: FormData) =>
+      salvarComAnexo(editarConta, arquivo, anterior, formData),
+    estadoInicial,
+  );
   // Depois de um erro, mostra o que a pessoa tinha digitado.
   const campos = estado.campos ?? inicial;
 
@@ -153,6 +159,8 @@ export function FormularioEdicao({
         )}
 
         <CampoAnexo
+          arquivo={arquivo}
+          aoMudar={setArquivo}
           inicial={campos.anexo || null}
           enderecoDoAtual={`/contas/${id}/anexo`}
         />

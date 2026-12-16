@@ -12,6 +12,7 @@ import {
   formatarValorDeCampo,
   mascararValor,
 } from "@/lib/formato";
+import { salvarComAnexo } from "@/lib/enviar-anexo";
 import { lerFoto } from "@/lib/foto";
 import { acharBeneficiario } from "@/lib/leitura";
 import { chaveMes, dataDoDia, diasNoMes, lerMes, nomeMes } from "@/lib/meses";
@@ -64,7 +65,12 @@ export function FormularioConta({
   hoje,
   leFoto,
 }: Props) {
-  const [estado, acao, enviando] = useActionState(criarConta, estadoInicial);
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [estado, acao, enviando] = useActionState(
+    (anterior: EstadoConta, formData: FormData) =>
+      salvarComAnexo(criarConta, arquivo, anterior, formData),
+    estadoInicial,
+  );
   const campos = estado.campos;
 
   // Para onde ir depois de salvar. O botão clicado grava aqui, porque
@@ -273,6 +279,8 @@ export function FormularioConta({
 
       <div className="form-grade">
         <CampoAnexo
+          arquivo={arquivo}
+          aoMudar={setArquivo}
           aoEscolherFoto={leFoto ? aoEscolherFoto : undefined}
           dica={
             leFoto

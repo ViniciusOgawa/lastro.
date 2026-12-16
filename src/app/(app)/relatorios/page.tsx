@@ -292,6 +292,19 @@ export default async function PaginaRelatorios({
           </section>
         </>
       )}
+
+      <section className="caixa caixa-corpo espaco-acima nao-imprimir">
+        <h2>Backup dos dados</h2>
+        <p className="suave">
+          Um arquivo com todos os boletos, beneficiários, vendas e saldos, de
+          qualquer período. As fotos não entram. Baixe uma vez por semana e
+          guarde fora do computador.
+        </p>
+        <a href="/backup" download className="botao espaco-acima">
+          <Download className="icone" aria-hidden />
+          Baixar backup
+        </a>
+      </section>
     </>
   );
 }

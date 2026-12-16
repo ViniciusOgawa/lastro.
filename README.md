@@ -13,7 +13,7 @@ vendas do dia e relatórios, num lugar só.
 | **Últimos lançados** | Os boletos na ordem em que foram cadastrados, agrupados por dia, para conferir com o papel |
 | **Caixa** | Fluxo de caixa de 30, 60 ou 90 dias a partir do saldo informado: vendas pelo prazo de cada forma de pagamento, boletos no vencimento e dias no vermelho |
 | **Vendas** | Uma linha por dia com dinheiro, Pix, débito e crédito; cada dia é salvo sozinho |
-| **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário; exporta para Excel (CSV) e PDF |
+| **Relatórios** | Pago, a vencer e atrasado por semana, mês ou ano, com gráfico por beneficiário; exporta para Excel (CSV) e PDF; baixa o backup de todos os dados |
 | **Buscar** | Encontra boletos de qualquer mês por parte do nome do beneficiário, valor, situação (inclusive cancelados), intervalo de vencimento ou linha digitável |
 | **Beneficiários** | Cadastro de quem emite os boletos |
 
@@ -105,6 +105,16 @@ npm run build
 4. Clique em **Deploy**. Depois disso, cada envio ao ramo `main` publica uma
    nova versão sozinho. Uma variável nova ou alterada só vale depois de um novo
    deploy.
+
+## Backup
+
+O plano gratuito do Supabase não faz backup. Em **Relatórios > Baixar backup**,
+o sistema gera um arquivo JSON com todas as tabelas. As fotos dos boletos ficam
+no Storage do Supabase e não entram no arquivo.
+
+Para restaurar, as tabelas devem ser gravadas na ordem em que aparecem no
+arquivo. Num projeto novo do Supabase, os usuários têm outros identificadores,
+e as colunas `criado_por` e `pago_por` precisam ser esvaziadas antes.
 
 ## Estrutura
 
