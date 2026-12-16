@@ -2121,6 +2121,7 @@ a.dia,
   }
 
   form[aria-busy="true"] button[type="submit"]::before,
+  .girando,
   .botao[aria-busy="true"]::before {
     animation-duration: 1.2s !important;
   }
@@ -2343,4 +2344,26 @@ a.dia,
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* Leitura do boleto pela foto. */
+.aviso-leitura {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid var(--borda);
+  background: var(--fundo-suave);
+}
+
+.aviso-leitura > span {
+  flex: 1;
+}
+
+.girando {
+  animation: girar 0.9s linear infinite;
+}
+
+.lista-de-avisos {
+  margin: 0.25rem 0 0;
+  padding-left: 1.125rem;
 }

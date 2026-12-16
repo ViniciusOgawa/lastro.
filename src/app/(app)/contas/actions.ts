@@ -17,8 +17,19 @@ export type CamposConta = {
   vencimento: string;
 };
 
+/** Boletos já lançados que podem ser o mesmo que a pessoa está salvando. */
+export type PossivelRepetido = {
+  boletos: { id: string; pago: boolean; lancadoEm: string }[];
+  /** Nome do cadastro encontrado. */
+  beneficiario: string;
+  /** Volta no formulário quando a pessoa confirma que quer salvar. */
+  chave: string;
+  depois: "outra" | "mes";
+};
+
 export type EstadoConta = {
   erro?: string;
+  repetido?: PossivelRepetido;
   // Devolvidos quando há erro, para a pessoa não precisar digitar tudo de novo.
   campos?: CamposConta;
 };
@@ -99,6 +110,44 @@ export async function criarConta(
 
   const beneficiario = await resolverBeneficiario(supabase, campos.beneficiario);
   if ("erro" in beneficiario) return { erro: beneficiario.erro, campos };
+
+  // Mesmo beneficiário, valor e vencimento: pode ser o mesmo boleto, lançado
+  // antes sem o código. Duas notas podem ter parcelas iguais, então só avisa.
+  // A confirmação vale para estes dados; se mudarem, o aviso volta.
+  const chave = `${beneficiario.id}|${valor}|${campos.vencimento}`;
+  if (texto(formData, "confirmado") !== chave) {
+    const { data: iguais, error: erroIguais } = await supabase
+      .from("contas")
+      .select("id, status, criado_em, codigo_barras")
+      .eq("favorecido_id", beneficiario.id)
+      .eq("valor", valor)
+      .eq("vencimento", campos.vencimento)
+      .neq("status", "cancelada")
+      .order("criado_em");
+    if (erroIguais) {
+      return { erro: "Não foi possível salvar o boleto. Tente de novo.", campos };
+    }
+    // Com código nos dois, os códigos são diferentes (o igual já foi barrado
+    // acima): são boletos diferentes, sem dúvida.
+    const suspeitos = iguais.filter(
+      (boleto) => !extras.codigo || !boleto.codigo_barras,
+    );
+    if (suspeitos.length > 0) {
+      return {
+        campos,
+        repetido: {
+          boletos: suspeitos.map((boleto) => ({
+            id: boleto.id,
+            pago: boleto.status === "paga",
+            lancadoEm: boleto.criado_em,
+          })),
+          beneficiario: beneficiario.nome,
+          chave,
+          depois: formData.get("depois") === "mes" ? "mes" : "outra",
+        },
+      };
+    }
+  }
 
   // A descrição deixou de ser digitada; guarda o nome do beneficiário, como
   // nos boletos lançados antes da mudança.

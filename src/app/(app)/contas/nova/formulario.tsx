@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Lock } from "lucide-react";
-import { useActionState, useRef, useState } from "react";
+import { LoaderCircle, Lock } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { CampoAnexo } from "@/componentes/campo-anexo";
 import { CampoBeneficiario } from "@/componentes/campo-beneficiario";
 import { CampoCodigo } from "@/componentes/campo-codigo";
-import type { LeituraDoBoleto } from "@/lib/boleto";
-import { formatarValorDeCampo, mascararValor } from "@/lib/formato";
+import {
+  diaDoMomento,
+  formatarData,
+  formatarValorDeCampo,
+  mascararValor,
+} from "@/lib/formato";
+import { lerFoto } from "@/lib/foto";
+import { acharBeneficiario } from "@/lib/leitura";
 import { chaveMes, dataDoDia, diasNoMes, lerMes, nomeMes } from "@/lib/meses";
 import { criarConta, type EstadoConta } from "../actions";
 
@@ -17,7 +23,24 @@ type Props = {
   mesInicial: string;
   diaInicial: string;
   hoje: string;
+  /** A leitura da foto pela IA está ligada (há uma chave no servidor). */
+  leFoto: boolean;
 };
+
+/** O que a foto preencheu; `vez` recria os campos com os valores lidos. */
+type Lido = {
+  vez: number;
+  linha: string;
+  beneficiario: string;
+  /** Mês que estava travado antes da foto, para desfazer a leitura. */
+  mesAntes: string;
+};
+
+type EstadoDaFoto =
+  | { tipo: "nada" }
+  | { tipo: "lendo" }
+  | { tipo: "lida"; avisos: string[] }
+  | { tipo: "erro"; texto: string };
 
 const estadoInicial: EstadoConta = {};
 
@@ -39,6 +62,7 @@ export function FormularioConta({
   mesInicial,
   diaInicial,
   hoje,
+  leFoto,
 }: Props) {
   const [estado, acao, enviando] = useActionState(criarConta, estadoInicial);
   const campos = estado.campos;
@@ -49,6 +73,8 @@ export function FormularioConta({
   const aoSalvar = (destino: "outra" | "mes") => {
     if (depois.current) depois.current.value = destino;
   };
+  // Preenchido só pelo botão "Salvar mesmo assim" do aviso de repetido.
+  const confirmado = useRef<HTMLInputElement>(null);
 
   // Valor, mês e dia são controlados: a máscara reescreve o valor a cada
   // tecla, e tudo continua preenchido se o servidor devolver um erro.
@@ -60,12 +86,15 @@ export function FormularioConta({
 
   // Código lido: preenche o valor e o vencimento. Se o boleto vence em outro
   // mês, o mês travado acompanha, com um aviso para a pessoa notar.
-  function aoLerCodigo(leitura: LeituraDoBoleto) {
+  function aoLerCodigo(
+    leitura: { valor: number | null; vencimento: string | null },
+    mesAtual = chave,
+  ) {
     if (leitura.valor !== null) setValor(formatarValorDeCampo(leitura.valor));
     if (leitura.vencimento) {
       const novo = leitura.vencimento.slice(0, 7);
-      if (novo !== chave) {
-        setChave(novo);
+      setChave(novo);
+      if (novo !== mesAtual) {
         setTrocandoMes(false);
         setAvisoDoMes(
           `O mês dos boletos mudou para ${nomeMes(lerMes(novo, leitura.vencimento))}, o do vencimento deste boleto.`,
@@ -77,12 +106,88 @@ export function FormularioConta({
     }
   }
 
+  const [foto, setFoto] = useState<EstadoDaFoto>({ tipo: "nada" });
+  const [lido, setLido] = useState<Lido>({
+    vez: 0,
+    linha: "",
+    beneficiario: "",
+    mesAntes: mesInicial,
+  });
+  const leituraAtual = useRef<AbortController>(null);
+  useEffect(() => () => leituraAtual.current?.abort(), []);
+
+  // Foto escolhida: a IA lê, o servidor confere pela linha digitável e os
+  // campos são preenchidos para a pessoa revisar. Nada é salvo sozinho.
+  async function aoEscolherFoto(arquivo: File) {
+    leituraAtual.current?.abort();
+    const controle = new AbortController();
+    leituraAtual.current = controle;
+    setFoto({ tipo: "lendo" });
+    // Os dados da foto anterior saem já: se esta falhar, não podem ficar na
+    // tela junto com a foto nova. O que foi digitado à mão continua.
+    const mesAntes = lido.vez > 0 ? lido.mesAntes : chave;
+    if (lido.vez > 0) {
+      setLido({ vez: lido.vez + 1, linha: "", beneficiario: "", mesAntes });
+      setChave(mesAntes);
+      setValor("");
+      setDia("");
+      setAvisoDoMes("");
+    }
+    const resposta = await lerFoto(arquivo, controle.signal);
+    // Cancelada, ou trocada por outra foto enquanto lia.
+    if (controle.signal.aborted) return;
+    if ("erro" in resposta) {
+      setFoto({ tipo: "erro", texto: resposta.erro });
+      return;
+    }
+
+    const avisos = [...resposta.avisos];
+    let beneficiario = resposta.beneficiario ?? "";
+    if (beneficiario) {
+      const cadastrado = acharBeneficiario(beneficiario, beneficiarios);
+      if (!cadastrado) {
+        avisos.push(
+          `"${beneficiario}" ainda não está cadastrado. Confira o nome antes de salvar.`,
+        );
+      } else {
+        if (cadastrado.toLowerCase() !== beneficiario.toLowerCase()) {
+          avisos.push(`A foto diz "${beneficiario}"; usei o cadastrado "${cadastrado}".`);
+        }
+        beneficiario = cadastrado;
+      }
+    }
+    // Troca tudo: o que esta foto não trouxe fica em branco, para conferir.
+    setLido((atual) => ({
+      vez: atual.vez + 1,
+      linha: resposta.linha ?? "",
+      beneficiario,
+      mesAntes,
+    }));
+    setValor("");
+    setDia("");
+    setAvisoDoMes("");
+    aoLerCodigo(resposta, mesAntes);
+    setFoto({ tipo: "lida", avisos });
+  }
+
+  function cancelarLeitura() {
+    leituraAtual.current?.abort();
+    setFoto({ tipo: "nada" });
+  }
+
+  const lendo = foto.tipo === "lendo";
   const mes = lerMes(chave, `${mesInicial}-01`);
   const ultimoDia = diasNoMes(mes);
   const numeroDoDia = Number(dia);
   const diaValido =
     Number.isInteger(numeroDoDia) && numeroDoDia >= 1 && numeroDoDia <= ultimoDia;
   const vencimento = diaValido ? dataDoDia(mes, numeroDoDia) : "";
+
+  // O aviso some se a pessoa mudar o valor ou a data depois dele.
+  const repetido =
+    !lendo && campos?.valor === valor && campos.vencimento === vencimento
+      ? estado.repetido
+      : undefined;
 
   const anoAtual = Number(mesInicial.slice(0, 4));
   const anos = [anoAtual - 1, anoAtual, anoAtual + 1, anoAtual + 2];
@@ -167,16 +272,67 @@ export function FormularioConta({
       )}
 
       <div className="form-grade">
-        <CampoCodigo hoje={hoje} aoLer={aoLerCodigo} autoFocus />
+        <CampoAnexo
+          aoEscolherFoto={leFoto ? aoEscolherFoto : undefined}
+          dica={
+            leFoto
+              ? "A foto preenche os campos sozinha; confira antes de salvar. No celular, dá para tirar na hora."
+              : undefined
+          }
+        />
+
+        {foto.tipo !== "nada" && (
+          <div className="inteira" aria-live="polite">
+            {foto.tipo === "lendo" && (
+              <div className="aviso aviso-leitura">
+                <LoaderCircle className="icone girando" aria-hidden />
+                <span>Lendo o boleto…</span>
+                <button
+                  type="button"
+                  className="botao botao-pequeno"
+                  onClick={cancelarLeitura}
+                >
+                  Cancelar
+                </button>
+              </div>
+            )}
+            {foto.tipo === "erro" && <p className="aviso aviso-erro">{foto.texto}</p>}
+            {foto.tipo === "lida" &&
+              (foto.avisos.length === 0 ? (
+                <p className="aviso aviso-sucesso">
+                  Boleto lido, e o código confere. Revise e salve.
+                </p>
+              ) : (
+                <div className="aviso aviso-atencao">
+                  <strong>Boleto lido. Confira:</strong>
+                  <ul className="lista-de-avisos">
+                    {foto.avisos.map((aviso) => (
+                      <li key={aviso}>{aviso}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        )}
+
+        <CampoCodigo
+          key={`codigo-${lido.vez}`}
+          hoje={hoje}
+          aoLer={aoLerCodigo}
+          defaultValue={lido.linha}
+          autoFocus={lido.vez === 0}
+        />
 
         <div className="campo inteira">
           <label htmlFor="beneficiario">Beneficiário</label>
           <CampoBeneficiario
+            key={`beneficiario-${lido.vez}`}
             id="beneficiario"
             name="beneficiario"
             opcoes={beneficiarios}
             placeholder="Quem emitiu o boleto"
-            defaultValue={campos?.beneficiario}
+            defaultValue={lido.vez > 0 ? lido.beneficiario : campos?.beneficiario}
+            autoFocus={lido.vez > 0}
           />
           <span className="dica">
             Comece a digitar para escolher um já cadastrado. Se o nome for
@@ -224,11 +380,10 @@ export function FormularioConta({
                 : `Só o dia: o mês e o ano vêm de cima.`}
           </span>
         </div>
-
-        <CampoAnexo />
       </div>
 
       <input ref={depois} type="hidden" name="depois" defaultValue="outra" />
+      <input ref={confirmado} type="hidden" name="confirmado" defaultValue="" />
 
       <div className="form-acoes">
         {/* O primeiro botão de envio é o que a tecla Enter aciona. */}
@@ -236,7 +391,7 @@ export function FormularioConta({
           type="submit"
           className="botao botao-principal"
           onClick={() => aoSalvar("outra")}
-          disabled={enviando}
+          disabled={enviando || lendo}
         >
           {enviando ? "Salvando…" : "Salvar e lançar outro"}
         </button>
@@ -244,7 +399,7 @@ export function FormularioConta({
           type="submit"
           className="botao"
           onClick={() => aoSalvar("mes")}
-          disabled={enviando}
+          disabled={enviando || lendo}
         >
           Salvar e ver o mês
         </button>
@@ -252,6 +407,40 @@ export function FormularioConta({
           Voltar
         </Link>
       </div>
+
+      {/* Depois dos botões: o Enter nunca aciona o "Salvar mesmo assim". */}
+      {repetido && (
+        <div className="aviso aviso-atencao espaco-acima" role="alert">
+          <strong>Este boleto pode já estar lançado.</strong>
+          <p>
+            {repetido.beneficiario}, R$ {valor}, vencimento em{" "}
+            {formatarData(vencimento)}:
+          </p>
+          <ul className="lista-de-avisos">
+            {repetido.boletos.map((boleto) => (
+              <li key={boleto.id}>
+                Lançado em {formatarData(diaDoMomento(boleto.lancadoEm))},{" "}
+                {boleto.pago ? "já pago" : "em aberto"}.{" "}
+                <a href={`/contas/${boleto.id}`} target="_blank" rel="noreferrer">
+                  Ver boleto
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p>Salve só se for outro boleto com os mesmos dados.</p>
+          <button
+            type="submit"
+            className="botao espaco-acima"
+            disabled={enviando}
+            onClick={() => {
+              aoSalvar(repetido.depois);
+              if (confirmado.current) confirmado.current.value = repetido.chave;
+            }}
+          >
+            Salvar mesmo assim
+          </button>
+        </div>
+      )}
     </form>
   );
 }

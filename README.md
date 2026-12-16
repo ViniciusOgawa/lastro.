@@ -9,7 +9,7 @@ vendas do dia e relatórios, num lugar só.
 |---|---|
 | **Início** | Boletos atrasados, que vencem hoje e nos próximos 7 dias; vendas de hoje e do mês, comparadas com o mesmo período do mês anterior |
 | **Mês** | Calendário com o total de cada dia, totais do mês (pago e a pagar) e a lista de boletos com paginação |
-| **Lançar boleto** | Código de barras ou linha digitável que preenche valor e vencimento (com leitor USB), beneficiário com busca, foto ou PDF do boleto, mês travado; Enter salva e prepara o próximo |
+| **Lançar boleto** | Código de barras ou linha digitável que preenche valor e vencimento (com leitor USB), foto do boleto que preenche tudo (com a chave da IA), beneficiário com busca, mês travado, aviso de possível boleto repetido; Enter salva e prepara o próximo |
 | **Últimos lançados** | Os boletos na ordem em que foram cadastrados, agrupados por dia, para conferir com o papel |
 | **Caixa** | Fluxo de caixa de 30, 60 ou 90 dias a partir do saldo informado: vendas pelo prazo de cada forma de pagamento, boletos no vencimento e dias no vermelho |
 | **Vendas** | Uma linha por dia com dinheiro, Pix, débito e crédito; cada dia é salvo sozinho |
@@ -25,6 +25,9 @@ continuam guardados no banco.
 
 - [Next.js](https://nextjs.org) 16 com TypeScript, para as telas e o servidor.
 - [Supabase](https://supabase.com), para o banco de dados (Postgres) e o login.
+- [Claude](https://platform.claude.com) (opcional), para ler a foto do boleto.
+  A foto é enviada à Anthropic; o valor e o vencimento são conferidos pela
+  linha digitável, e nada é salvo sem revisão.
 - [Lucide](https://lucide.dev), para os ícones.
 - [Barlow](https://fonts.google.com/specimen/Barlow) (licença SIL OFL), para o
   logotipo.
@@ -39,6 +42,7 @@ Use o [`.env.example`](.env.example) como modelo.
 | `NEXT_PUBLIC_SUPABASE_URL` | Sim | Endereço do projeto no Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim | Chave **publicável** do projeto |
 | `NOME_DA_EMPRESA` | Não | Nome da empresa, mostrado no menu abaixo do logotipo |
+| `ANTHROPIC_API_KEY` | Não | Chave **secreta** da API da Anthropic, para ler os dados do boleto pela foto. Sem ela, a foto só é anexada |
 
 Use sempre a chave publicável. A chave secreta (`service_role`) nunca deve ir
 para o `.env.local`, para a Vercel nem para o código.
@@ -58,6 +62,10 @@ para o `.env.local`, para a Vercel nem para o código.
    ```bash
    npm run dev
    ```
+
+O comando usa os certificados do sistema operacional (`--use-system-ca`, Node.js
+22.15 ou mais novo), porque antivírus como o Kaspersky trocam o certificado das
+conexões e o Node.js recusaria a leitura da foto.
 
 Para conferir o código e gerar a versão de produção:
 

@@ -20,13 +20,21 @@ type Props = {
   inicial?: string | null;
   /** Endereço para abrir o anexo já salvo. */
   enderecoDoAtual?: string;
+  /** Chamado com cada foto aceita (PDF não), para ler os dados dela. */
+  aoEscolherFoto?: (foto: File) => void;
+  dica?: string;
 };
 
 /**
  * Foto ou PDF do boleto. O arquivo vai direto do navegador para o espaço de
  * arquivos do Supabase; o formulário guarda só o caminho dele.
  */
-export function CampoAnexo({ inicial = null, enderecoDoAtual }: Props) {
+export function CampoAnexo({
+  inicial = null,
+  enderecoDoAtual,
+  aoEscolherFoto,
+  dica = "No celular, dá para tirar a foto na hora.",
+}: Props) {
   const [estado, setEstado] = useState<Estado>(
     inicial ? { tipo: "pronto", nome: "Anexo salvo", caminho: inicial } : { tipo: "vazio" },
   );
@@ -44,6 +52,7 @@ export function CampoAnexo({ inicial = null, enderecoDoAtual }: Props) {
       return;
     }
     setEstado({ tipo: "enviando", nome: arquivo.name });
+    if (extensao !== "pdf") aoEscolherFoto?.(arquivo);
     const mes = new Date().toISOString().slice(0, 7);
     const caminho = `${mes}/${crypto.randomUUID()}.${extensao}`;
     const { error } = await criarClienteNavegador()
@@ -120,7 +129,7 @@ export function CampoAnexo({ inicial = null, enderecoDoAtual }: Props) {
           {estado.tipo === "erro" && <span className="texto-erro">{estado.texto}</span>}
         </div>
       )}
-      <span className="dica">No celular, dá para tirar a foto na hora.</span>
+      <span className="dica">{dica}</span>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   formatarMoeda,
   hoje,
 } from "@/lib/formato";
+import { leituraPorFotoAtiva } from "@/lib/ia";
 import { chaveMes, lerMes } from "@/lib/meses";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { buscarUltimosLancados } from "@/lib/ultimos";
@@ -72,6 +73,7 @@ export default async function PaginaNovaConta({
         mesInicial={mes}
         diaInicial={diaInicial}
         hoje={hoje()}
+        leFoto={leituraPorFotoAtiva()}
         beneficiarios={(beneficiarios ?? []).map((b) => b.nome)}
       />
 
